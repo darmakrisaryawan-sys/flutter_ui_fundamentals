@@ -41,3 +41,10 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - State `favoriteIds` dimiliki oleh parent `MainNavigationPage` beserta method `toggleFavorite()` dan `clearFavorites()`.
 - State dan callback tersebut harus diteruskan melalui constructor ke dua child utama (`HomeScreen` dan `CoursesScreen`), lalu diteruskan ulang ke `CourseSummary` dan `CourseCardWithLocalState`.
 - Bagian yang mulai berulang/sulit diikuti: parameter constructor (`favoriteIds`, `onToggleFavorite`, `onClearFavorites`) ditulis berulang kali di widget perantara meskipun widget tersebut tidak memodifikasi state secara langsung.
+
+### Tahap 3: Lifting State Up dan Single Source of Truth
+
+- Kepemilikan state `favoriteIds` ditempatkan di ancestor terdekat (`_MainNavigationPageState`) sebagai *single source of truth*.
+- Widget child (`CourseCard`, `CourseSummary`, `HomeScreen`, `CoursesScreen`, `ProfileScreen`) tidak menyimpan salinan state favorite sendiri.
+- Data dikirim turun melalui constructor (`isFavorite`, `favoriteCount`) dan aksi perubahan dikirim naik melalui callback (`onFavoriteChanged`, `onClearFavorites`), sehingga seluruh tampilan tetap sinkron.
+- Tampilan UI juga disesuaikan mengikuti desain mockup pada Worksheet Pertemuan 6 (header biru, banner `NIM • Nama`, kartu ringkasan `Courses` dan `Favorites`, serta kartu course berbingkai bersih).

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 const String studentName = 'Made Darma Krisaryawan';
 const String studentId = '2415051081';
@@ -7,35 +7,20 @@ const String studentId = '2415051081';
 ==============================================================================
 TAHAP 1 - IDENTIFIKASI LOCAL STATE vs SHARED STATE (Course Explorer)
 ==============================================================================
-1. _isExpanded (status buka/tutup detail pada CourseCardWithLocalState)
-   - Jenis  : Local State
-   - Alasan : Hanya memengaruhi tampilan satu kartu course tertentu dan tidak
-              dibutuhkan oleh screen atau widget lain.
+1. _isExpanded (status buka/tutup detail pada CourseCard)          -> Local State
+2. currentIndex (tab navigasi aktif pada MainNavigationPage)       -> Local State
+3. filter/visibilitas teks sementara di form lokal                 -> Local State
+4. favoriteIds (daftar ID course yang ditandai favorit)            -> Shared State
+5. courses (daftar data mata kuliah dari JSON / API)               -> Shared State
+6. isLoading & error (status proses pengambilan data async)        -> Shared State
 
-2. currentIndex (tab navigasi aktif pada MainNavigationPage)
-   - Jenis  : Local State
-   - Alasan : Hanya dipakai oleh NavigationBar pada MainNavigationPage untuk
-              menentukan halaman mana yang sedang ditampilkan.
-
-3. searchQuery / filter lokal di satu form (mis. visibilitas teks/filter sementara)
-   - Jenis  : Local State
-   - Alasan : Bersifat sementara (ephemeral) dan hanya relevan pada widget input
-              atau halaman tempat kontrol tersebut berada.
-
-4. favoriteIds (daftar ID course yang ditandai favorit)
-   - Jenis  : Shared State
-   - Alasan : Dibutuhkan lintas widget dan screen (CourseCard, CoursesScreen,
-              halaman Detail, dan nantinya FavoritesPage) agar selalu sinkron.
-
-5. courses (daftar data mata kuliah dari JSON / API)
-   - Jenis  : Shared State
-   - Alasan : Menjadi sumber data utama yang ditampilkan di berbagai bagian
-              aplikasi (ringkasan Home, daftar Courses, detail, dan Favorites).
-
-6. isLoading & error (status proses pengambilan data async)
-   - Jenis  : Shared State
-   - Alasan : Memengaruhi tampilan UI di level halaman saat memuat data course
-              (menampilkan loading indicator, pesan error, atau daftar data).
+TAHAP 3 - LIFTING STATE UP & SINGLE SOURCE OF TRUTH
+==============================================================================
+- Single Source of Truth: `favoriteIds` hanya disimpan di `_MainNavigationPageState`
+  (ancestor terdekat yang menaungi `HomeScreen` dan `CoursesScreen`).
+- Child widget (`CourseCard` dan `CourseSummary`) TIDAK menyimpan salinan state
+  favorite sendiri, melainkan menerima nilai melalui constructor (`isFavorite`,
+  `favoriteCount`) dan mengirim aksi ke parent melalui callback (`onFavoriteChanged`).
 ==============================================================================
 */
 
@@ -48,10 +33,31 @@ class CourseExplorerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const primaryBlue = Color(0xFF1565C0);
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Course Explorer',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: primaryBlue,
+          primary: primaryBlue,
+          surface: Colors.white,
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF6F9FC),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: primaryBlue,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          centerTitle: false,
+          titleTextStyle: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+      ),
       home: const MainNavigationPage(),
     );
   }
@@ -61,6 +67,7 @@ class Course {
   final String id;
   final String title;
   final String category;
+  final String status;
   final String description;
   final IconData icon;
 
@@ -68,6 +75,7 @@ class Course {
     required this.id,
     required this.title,
     required this.category,
+    required this.status,
     required this.description,
     required this.icon,
   });
@@ -75,32 +83,44 @@ class Course {
 
 const List<Course> courseList = [
   Course(
-    id: 'IF101',
-    title: 'Flutter UI Fundamentals',
-    category: 'Mobile Development',
-    description: 'Mempelajari widget Flutter, layout responsif, navigasi, dan interaksi pengguna.',
-    icon: Icons.phone_android,
+    id: 'MOB01',
+    title: 'Git & GitHub',
+    category: 'Version Control',
+    status: 'done',
+    description: 'Mempelajari version control, branching, commit, dan kolaborasi repository GitHub.',
+    icon: Icons.merge_type,
   ),
   Course(
-    id: 'IF102',
-    title: 'Dart Programming',
+    id: 'MOB02',
+    title: 'Dart Fundamentals',
     category: 'Programming',
+    status: 'done',
     description: 'Mempelajari variabel, fungsi, class, collection, dan dasar pemrograman Dart.',
     icon: Icons.code,
   ),
   Course(
-    id: 'IF103',
-    title: 'Responsive Design',
-    category: 'UI/UX',
-    description: 'Mempelajari desain antarmuka yang menyesuaikan ukuran layar ponsel, tablet, dan desktop.',
-    icon: Icons.devices,
+    id: 'MOB03',
+    title: 'Flutter UI Fundamentals',
+    category: 'Mobile Development',
+    status: 'active',
+    description: 'Mempelajari widget Flutter, layout responsif, navigasi, dan interaksi pengguna.',
+    icon: Icons.phone_android,
   ),
   Course(
-    id: 'IF104',
-    title: 'Database Fundamentals',
-    category: 'Database',
-    description: 'Mempelajari dasar basis data, tabel, relasi, dan pengelolaan informasi.',
-    icon: Icons.storage,
+    id: 'MOB04',
+    title: 'Navigation',
+    category: 'Mobile Development',
+    status: 'planned',
+    description: 'Mempelajari perpindahan halaman, passing data antar screen, dan navigasi adaptif.',
+    icon: Icons.alt_route,
+  ),
+  Course(
+    id: 'MOB05',
+    title: 'State Management',
+    category: 'Architecture',
+    status: 'planned',
+    description: 'Mempelajari local state, shared state, Provider, dan arsitektur aplikasi Flutter.',
+    icon: Icons.layers_outlined,
   ),
 ];
 
@@ -113,15 +133,16 @@ class MainNavigationPage extends StatefulWidget {
 
 class _MainNavigationPageState extends State<MainNavigationPage> {
   int currentIndex = 0;
-  // TAHAP 2: Shared state 'favoriteIds' disimpan di parent (MainNavigationPage).
-  final Set<String> favoriteIds = {};
 
-  void toggleFavorite(Course course) {
+  // SINGLE SOURCE OF TRUTH: satu-satunya tempat penyimpanan state favorite.
+  final Set<String> favoriteIds = {'MOB01', 'MOB03'};
+
+  void toggleFavorite(String courseId) {
     setState(() {
-      if (favoriteIds.contains(course.id)) {
-        favoriteIds.remove(course.id);
+      if (favoriteIds.contains(courseId)) {
+        favoriteIds.remove(courseId);
       } else {
-        favoriteIds.add(course.id);
+        favoriteIds.add(courseId);
       }
     });
   }
@@ -134,43 +155,170 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
 
   @override
   Widget build(BuildContext context) {
-    // PROP DRILLING: favoriteIds & callback harus diteruskan berulang kali
-    // melalui constructor ke beberapa widget child yang berbeda.
     final pages = [
-      // Child 1: HomeScreen (meneruskan lagi ke CourseSummary)
       HomeScreen(
         favoriteIds: favoriteIds,
+        onFavoriteChanged: toggleFavorite,
         onClearFavorites: clearFavorites,
       ),
-      // Child 2: CoursesScreen (meneruskan lagi ke CourseSummary & CourseCardWithLocalState)
       CoursesScreen(
         favoriteIds: favoriteIds,
-        onToggleFavorite: toggleFavorite,
+        onFavoriteChanged: toggleFavorite,
         onClearFavorites: clearFavorites,
       ),
-      const ProfileScreen(),
+      ProfileScreen(favoriteCount: favoriteIds.length),
     ];
 
     return Scaffold(
       body: pages[currentIndex],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: (index) => setState(() => currentIndex = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Color(0xFFD6E4F0))),
+        ),
+        child: NavigationBar(
+          backgroundColor: const Color(0xFFEAF2FA),
+          indicatorColor: const Color(0xFF1565C0).withValues(alpha: 0.14),
+          selectedIndex: currentIndex,
+          onDestinationSelected: (index) => setState(() => currentIndex = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home, color: Color(0xFF1565C0)),
+              label: 'Home',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
+              selectedIcon: Icon(Icons.menu_book, color: Color(0xFF1565C0)),
+              label: 'Courses',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline),
+              selectedIcon: Icon(Icons.person, color: Color(0xFF1565C0)),
+              label: 'Profile',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class StudentIdentityBanner extends StatelessWidget {
+  const StudentIdentityBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF2FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD0E1F2)),
+      ),
+      child: const Text(
+        '$studentId • $studentName',
+        style: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF143A66),
+        ),
+      ),
+    );
+  }
+}
+
+// Widget ringkasan Courses & Favorites (sesuai tampilan worksheet)
+class CourseSummary extends StatelessWidget {
+  final int totalCourses;
+  final int favoriteCount;
+  final VoidCallback? onClearFavorites;
+
+  const CourseSummary({
+    super.key,
+    required this.totalCourses,
+    required this.favoriteCount,
+    this.onClearFavorites,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _SummaryBox(label: 'Courses', value: '$totalCourses'),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _SummaryBox(
+            label: 'Favorites',
+            value: '$favoriteCount',
+            trailing: (favoriteCount > 0 && onClearFavorites != null)
+                ? TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(0, 0),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: onClearFavorites,
+                    child: const Text(
+                      'Reset',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  )
+                : null,
           ),
-          NavigationDestination(
-            icon: Icon(Icons.school_outlined),
-            selectedIcon: Icon(Icons.school),
-            label: 'Courses',
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryBox extends StatelessWidget {
+  final String label;
+  final String value;
+  final Widget? trailing;
+
+  const _SummaryBox({
+    required this.label,
+    required this.value,
+    this.trailing,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF2FA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFC5D8EC)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Color(0xFF4A6583),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const Spacer(),
+              if (trailing != null) trailing!,
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF143A66),
+            ),
           ),
         ],
       ),
@@ -178,155 +326,158 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   }
 }
 
-// Child 1 yang menerima state favoriteIds & callback dari parent (prop drilling)
 class HomeScreen extends StatelessWidget {
   final Set<String> favoriteIds;
+  final ValueChanged<String> onFavoriteChanged;
   final VoidCallback onClearFavorites;
 
   const HomeScreen({
     super.key,
     required this.favoriteIds,
+    required this.onFavoriteChanged,
     required this.onClearFavorites,
   });
 
   @override
   Widget build(BuildContext context) {
+    final previewCourses = courseList.take(3).toList();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Course Explorer')),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Text(
-              'Selamat Datang!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        children: [
+          const StudentIdentityBanner(),
+          const SizedBox(height: 14),
+          CourseSummary(
+            totalCourses: courseList.length,
+            favoriteCount: favoriteIds.length,
+            onClearFavorites: onClearFavorites,
+          ),
+          const SizedBox(height: 16),
+          for (final course in previewCourses) ...[
+            CourseCard(
+              course: course,
+              isFavorite: favoriteIds.contains(course.id),
+              onFavoriteChanged: () => onFavoriteChanged(course.id),
             ),
-            const SizedBox(height: 8),
-            Text(studentName),
-            Text('NIM: $studentId'),
-            const SizedBox(height: 16),
-            // Meneruskan ulang props yang sama ke CourseSummary
-            CourseSummary(
-              totalCourses: courseList.length,
-              favoriteCount: favoriteIds.length,
-              onClearFavorites: onClearFavorites,
-            ),
+            const SizedBox(height: 10),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-// Widget ringkasan yang membutuhkan jumlah favorite & aksi reset via constructor
-class CourseSummary extends StatelessWidget {
-  final int totalCourses;
-  final int favoriteCount;
-  final VoidCallback onClearFavorites;
-
-  const CourseSummary({
-    super.key,
-    required this.totalCourses,
-    required this.favoriteCount,
-    required this.onClearFavorites,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Total Courses: $totalCourses  •  Favorites: $favoriteCount',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-            if (favoriteCount > 0)
-              TextButton(
-                onPressed: onClearFavorites,
-                child: const Text('Reset'),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// Widget dengan Local State (Expand/Collapse Deskripsi Course)
-class CourseCardWithLocalState extends StatefulWidget {
+// CourseCard tidak menyimpan salinan state favorite (hanya menerima isFavorite & callback).
+// Hanya `_isExpanded` yang menjadi local state karena murni urusan tampilan kartu ini.
+class CourseCard extends StatefulWidget {
   final Course course;
   final bool isFavorite;
-  final VoidCallback onToggleFavorite;
+  final VoidCallback onFavoriteChanged;
 
-  const CourseCardWithLocalState({
+  const CourseCard({
     super.key,
     required this.course,
     required this.isFavorite,
-    required this.onToggleFavorite,
+    required this.onFavoriteChanged,
   });
 
   @override
-  State<CourseCardWithLocalState> createState() =>
-      _CourseCardWithLocalStateState();
+  State<CourseCard> createState() => _CourseCardState();
 }
 
-class _CourseCardWithLocalStateState extends State<CourseCardWithLocalState> {
+class _CourseCardState extends State<CourseCard> {
   bool _isExpanded = false; // LOCAL STATE
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'done':
+        return const Color(0xFF00796B);
+      case 'active':
+        return const Color(0xFF1565C0);
+      default:
+        return const Color(0xFF607D8B);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFC5D8EC)),
+      ),
       child: InkWell(
-        onTap: () {
-          setState(() {
-            _isExpanded = !_isExpanded; // Mengubah local state
-          });
-        },
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => setState(() => _isExpanded = !_isExpanded),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Icon(widget.course.icon),
-                  const Spacer(),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.course.title,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF143A66),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          widget.course.status,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: _statusColor(widget.course.status),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   IconButton(
-                    onPressed: widget.onToggleFavorite,
+                    tooltip: widget.isFavorite
+                        ? 'Hapus dari favorit'
+                        : 'Tambah ke favorit',
+                    onPressed: widget.onFavoriteChanged,
                     icon: Icon(
                       widget.isFavorite
                           ? Icons.favorite
                           : Icons.favorite_border,
-                      color: widget.isFavorite ? Colors.red : null,
+                      color: widget.isFavorite
+                          ? Colors.redAccent
+                          : const Color(0xFF7B93AC),
                     ),
                   ),
                 ],
               ),
-              Text(
-                widget.course.title,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              Text(widget.course.category),
               if (_isExpanded) ...[
-                const SizedBox(height: 8),
+                const Divider(height: 16, color: Color(0xFFE3ECF5)),
                 Text(
                   widget.course.description,
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF3E5670),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Kode: ${widget.course.id} • Kategori: ${widget.course.category}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF607D8B),
+                  ),
                 ),
               ],
-              const SizedBox(height: 4),
-              Text(
-                _isExpanded ? 'Tutup detail' : 'Ketuk untuk lihat detail',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontSize: 11,
-                ),
-              ),
             ],
           ),
         ),
@@ -335,47 +486,41 @@ class _CourseCardWithLocalStateState extends State<CourseCardWithLocalState> {
   }
 }
 
-// Child 2: CoursesScreen menjadi perantara (prop drilling) bagi CourseSummary & CourseCardWithLocalState.
-// Masalah: CoursesScreen sendiri tidak mengubah favoriteIds, tetapi tetap harus
-// menerima dan meneruskan favoriteIds, onToggleFavorite, serta onClearFavorites.
 class CoursesScreen extends StatelessWidget {
   final Set<String> favoriteIds;
-  final ValueChanged<Course> onToggleFavorite;
+  final ValueChanged<String> onFavoriteChanged;
   final VoidCallback onClearFavorites;
 
   const CoursesScreen({
     super.key,
     required this.favoriteIds,
-    required this.onToggleFavorite,
+    required this.onFavoriteChanged,
     required this.onClearFavorites,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Courses')),
+      appBar: AppBar(title: const Text('Courses')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            'Pembuat: $studentName | NIM: $studentId',
-            style: const TextStyle(fontSize: 12),
-          ),
-          const SizedBox(height: 10),
-          // Meneruskan lagi favoriteCount & callback ke CourseSummary
+          const StudentIdentityBanner(),
+          const SizedBox(height: 14),
           CourseSummary(
             totalCourses: courseList.length,
             favoriteCount: favoriteIds.length,
             onClearFavorites: onClearFavorites,
           ),
-          const SizedBox(height: 10),
-          for (final course in courseList)
-            // Meneruskan lagi isFavorite & callback ke CourseCardWithLocalState
-            CourseCardWithLocalState(
+          const SizedBox(height: 16),
+          for (final course in courseList) ...[
+            CourseCard(
               course: course,
               isFavorite: favoriteIds.contains(course.id),
-              onToggleFavorite: () => onToggleFavorite(course),
+              onFavoriteChanged: () => onFavoriteChanged(course.id),
             ),
+            const SizedBox(height: 10),
+          ],
         ],
       ),
     );
@@ -383,22 +528,44 @@ class CoursesScreen extends StatelessWidget {
 }
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  final int favoriteCount;
+
+  const ProfileScreen({super.key, required this.favoriteCount});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
-      body: Center(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.person, size: 64),
-            Text(
-              studentName,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            const StudentIdentityBanner(),
+            const SizedBox(height: 24),
+            const CircleAvatar(
+              radius: 40,
+              backgroundColor: Color(0xFFEAF2FA),
+              child: Icon(Icons.person, size: 44, color: Color(0xFF1565C0)),
             ),
-            Text('NIM: $studentId'),
+            const SizedBox(height: 12),
+            const Text(
+              studentName,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF143A66),
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text(
+              'NIM: $studentId',
+              style: TextStyle(color: Color(0xFF4A6583)),
+            ),
+            const SizedBox(height: 20),
+            CourseSummary(
+              totalCourses: courseList.length,
+              favoriteCount: favoriteCount,
+            ),
           ],
         ),
       ),
