@@ -35,3 +35,9 @@ Berikut minimal 5 state yang teridentifikasi pada aplikasi **Course Explorer**:
 | 6 | `isLoading` & `error` (status pemuatan data async) | **Shared State** | Menentukan kondisi UI (loading, error, success) saat data dimuat dari data source. |
 
 Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCardWithLocalState` di `lib/main.dart`, yaitu toggle `_isExpanded` untuk menampilkan atau menyembunyikan deskripsi mata kuliah.
+
+### Tahap 2: Masalah `setState()` Saat Aplikasi Membesar (Prop Drilling)
+
+- State `favoriteIds` dimiliki oleh parent `MainNavigationPage` beserta method `toggleFavorite()` dan `clearFavorites()`.
+- State dan callback tersebut harus diteruskan melalui constructor ke dua child utama (`HomeScreen` dan `CoursesScreen`), lalu diteruskan ulang ke `CourseSummary` dan `CourseCardWithLocalState`.
+- Bagian yang mulai berulang/sulit diikuti: parameter constructor (`favoriteIds`, `onToggleFavorite`, `onClearFavorites`) ditulis berulang kali di widget perantara meskipun widget tersebut tidak memodifikasi state secara langsung.

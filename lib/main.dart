@@ -113,6 +113,7 @@ class MainNavigationPage extends StatefulWidget {
 
 class _MainNavigationPageState extends State<MainNavigationPage> {
   int currentIndex = 0;
+  // TAHAP 2: Shared state 'favoriteIds' disimpan di parent (MainNavigationPage).
   final Set<String> favoriteIds = {};
 
   void toggleFavorite(Course course) {
@@ -125,11 +126,28 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     });
   }
 
+  void clearFavorites() {
+    setState(() {
+      favoriteIds.clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    // PROP DRILLING: favoriteIds & callback harus diteruskan berulang kali
+    // melalui constructor ke beberapa widget child yang berbeda.
     final pages = [
-      const HomeScreen(),
-      CoursesScreen(favoriteIds: favoriteIds, onToggleFavorite: toggleFavorite),
+      // Child 1: HomeScreen (meneruskan lagi ke CourseSummary)
+      HomeScreen(
+        favoriteIds: favoriteIds,
+        onClearFavorites: clearFavorites,
+      ),
+      // Child 2: CoursesScreen (meneruskan lagi ke CourseSummary & CourseCardWithLocalState)
+      CoursesScreen(
+        favoriteIds: favoriteIds,
+        onToggleFavorite: toggleFavorite,
+        onClearFavorites: clearFavorites,
+      ),
       const ProfileScreen(),
     ];
 
@@ -160,14 +178,23 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   }
 }
 
+// Child 1 yang menerima state favoriteIds & callback dari parent (prop drilling)
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final Set<String> favoriteIds;
+  final VoidCallback onClearFavorites;
+
+  const HomeScreen({
+    super.key,
+    required this.favoriteIds,
+    required this.onClearFavorites,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Course Explorer')),
-      body: Center(
+      body: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -178,6 +205,51 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(studentName),
             Text('NIM: $studentId'),
+            const SizedBox(height: 16),
+            // Meneruskan ulang props yang sama ke CourseSummary
+            CourseSummary(
+              totalCourses: courseList.length,
+              favoriteCount: favoriteIds.length,
+              onClearFavorites: onClearFavorites,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Widget ringkasan yang membutuhkan jumlah favorite & aksi reset via constructor
+class CourseSummary extends StatelessWidget {
+  final int totalCourses;
+  final int favoriteCount;
+  final VoidCallback onClearFavorites;
+
+  const CourseSummary({
+    super.key,
+    required this.totalCourses,
+    required this.favoriteCount,
+    required this.onClearFavorites,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Total Courses: $totalCourses  •  Favorites: $favoriteCount',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (favoriteCount > 0)
+              TextButton(
+                onPressed: onClearFavorites,
+                child: const Text('Reset'),
+              ),
           ],
         ),
       ),
@@ -263,14 +335,19 @@ class _CourseCardWithLocalStateState extends State<CourseCardWithLocalState> {
   }
 }
 
+// Child 2: CoursesScreen menjadi perantara (prop drilling) bagi CourseSummary & CourseCardWithLocalState.
+// Masalah: CoursesScreen sendiri tidak mengubah favoriteIds, tetapi tetap harus
+// menerima dan meneruskan favoriteIds, onToggleFavorite, serta onClearFavorites.
 class CoursesScreen extends StatelessWidget {
   final Set<String> favoriteIds;
   final ValueChanged<Course> onToggleFavorite;
+  final VoidCallback onClearFavorites;
 
   const CoursesScreen({
     super.key,
     required this.favoriteIds,
     required this.onToggleFavorite,
+    required this.onClearFavorites,
   });
 
   @override
@@ -285,7 +362,15 @@ class CoursesScreen extends StatelessWidget {
             style: const TextStyle(fontSize: 12),
           ),
           const SizedBox(height: 10),
+          // Meneruskan lagi favoriteCount & callback ke CourseSummary
+          CourseSummary(
+            totalCourses: courseList.length,
+            favoriteCount: favoriteIds.length,
+            onClearFavorites: onClearFavorites,
+          ),
+          const SizedBox(height: 10),
           for (final course in courseList)
+            // Meneruskan lagi isFavorite & callback ke CourseCardWithLocalState
             CourseCardWithLocalState(
               course: course,
               isFavorite: favoriteIds.contains(course.id),
