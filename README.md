@@ -60,3 +60,9 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 | Cakupan rebuild | Seluruh subtree `build()` milik widget pemilik state | Hanya widget di dalam `builder` `ValueListenableBuilder` |
 | Cocok untuk | Local UI state sederhana di dalam 1 widget | 1 nilai sederhana yang ingin dipantau secara spesifik |
 | Pemicu update | Memanggil `setState(() { ... })` | Mengubah properti `.value` |
+
+### Tahap 5: `ChangeNotifier` dan `notifyListeners()`
+
+- Membuat file `lib/course_provider.dart` berisi class `CourseProvider extends ChangeNotifier`.
+- Menyimpan collection `final Set<String> favorites = {};`.
+- Menyediakan helper `isFavorite(String id)`, getter `favoriteCount`, serta method `toggleFavorite(String id)` dan `clearFavorites()` yang masing-masing memanggil `notifyListeners()` setelah state berubah.
