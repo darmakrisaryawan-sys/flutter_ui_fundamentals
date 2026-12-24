@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'course_provider.dart';
 
 const String studentName = 'Made Darma Krisaryawan';
 const String studentId = '2415051081';
@@ -33,7 +36,12 @@ TAHAP 4 - VALUENOTIFIER vs SETSTATE
 */
 
 void main() {
-  runApp(const CourseExplorerApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => CourseProvider(),
+      child: const CourseExplorerApp(),
+    ),
+  );
 }
 
 class CourseExplorerApp extends StatelessWidget {

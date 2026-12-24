@@ -66,3 +66,8 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - Membuat file `lib/course_provider.dart` berisi class `CourseProvider extends ChangeNotifier`.
 - Menyimpan collection `final Set<String> favorites = {};`.
 - Menyediakan helper `isFavorite(String id)`, getter `favoriteCount`, serta method `toggleFavorite(String id)` dan `clearFavorites()` yang masing-masing memanggil `notifyListeners()` setelah state berubah.
+
+### Tahap 6: Memasang `Provider` pada Widget Tree
+
+- Menambahkan dependency `provider: ^6.1.2` pada `pubspec.yaml` dan menjalankan `flutter pub get`.
+- Membungkus root widget `CourseExplorerApp` di `lib/main.dart` menggunakan `ChangeNotifierProvider(create: (_) => CourseProvider(), child: const CourseExplorerApp())` agar `CourseProvider` dapat diakses oleh seluruh screen di bawahnya.
