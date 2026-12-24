@@ -15,3 +15,23 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Worksheet Pertemuan 6: State Management & Mobile Application Architecture
+
+- **Nama Mahasiswa**: Made Darma Krisaryawan
+- **NIM**: 2415051081
+
+### Tahap 1: Identifikasi Local State vs Shared State
+
+Berikut minimal 5 state yang teridentifikasi pada aplikasi **Course Explorer**:
+
+| No | State | Jenis | Alasan |
+|----|-------|-------|--------|
+| 1 | `_isExpanded` (show/hide detail pada kartu course) | **Local State** | Hanya memengaruhi tampilan satu `CourseCardWithLocalState` dan tidak dibutuhkan widget/screen lain. |
+| 2 | `currentIndex` (tab navigasi aktif pada `MainNavigationPage`) | **Local State** | Hanya dipakai oleh `NavigationBar` di `MainNavigationPage` untuk menentukan halaman aktif. |
+| 3 | Visibilitas teks / filter sementara di form lokal | **Local State** | Bersifat sementara (*ephemeral*) dan cukup dikelola oleh widget terkait. |
+| 4 | `favoriteIds` (daftar ID course favorit) | **Shared State** | Digunakan bersama oleh daftar course, kartu course, halaman detail, dan halaman favorit agar tetap sinkron. |
+| 5 | `courses` (daftar data mata kuliah) | **Shared State** | Sumber data utama lintas halaman (Home, Courses, Detail, Favorites). |
+| 6 | `isLoading` & `error` (status pemuatan data async) | **Shared State** | Menentukan kondisi UI (loading, error, success) saat data dimuat dari data source. |
+
+Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCardWithLocalState` di `lib/main.dart`, yaitu toggle `_isExpanded` untuk menampilkan atau menyembunyikan deskripsi mata kuliah.

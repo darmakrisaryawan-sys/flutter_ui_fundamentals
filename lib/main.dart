@@ -1,7 +1,43 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const String studentName = 'Made Darma Krisaryawan';
 const String studentId = '2415051081';
+
+/*
+==============================================================================
+TAHAP 1 - IDENTIFIKASI LOCAL STATE vs SHARED STATE (Course Explorer)
+==============================================================================
+1. _isExpanded (status buka/tutup detail pada CourseCardWithLocalState)
+   - Jenis  : Local State
+   - Alasan : Hanya memengaruhi tampilan satu kartu course tertentu dan tidak
+              dibutuhkan oleh screen atau widget lain.
+
+2. currentIndex (tab navigasi aktif pada MainNavigationPage)
+   - Jenis  : Local State
+   - Alasan : Hanya dipakai oleh NavigationBar pada MainNavigationPage untuk
+              menentukan halaman mana yang sedang ditampilkan.
+
+3. searchQuery / filter lokal di satu form (mis. visibilitas teks/filter sementara)
+   - Jenis  : Local State
+   - Alasan : Bersifat sementara (ephemeral) dan hanya relevan pada widget input
+              atau halaman tempat kontrol tersebut berada.
+
+4. favoriteIds (daftar ID course yang ditandai favorit)
+   - Jenis  : Shared State
+   - Alasan : Dibutuhkan lintas widget dan screen (CourseCard, CoursesScreen,
+              halaman Detail, dan nantinya FavoritesPage) agar selalu sinkron.
+
+5. courses (daftar data mata kuliah dari JSON / API)
+   - Jenis  : Shared State
+   - Alasan : Menjadi sumber data utama yang ditampilkan di berbagai bagian
+              aplikasi (ringkasan Home, daftar Courses, detail, dan Favorites).
+
+6. isLoading & error (status proses pengambilan data async)
+   - Jenis  : Shared State
+   - Alasan : Memengaruhi tampilan UI di level halaman saat memuat data course
+              (menampilkan loading indicator, pesan error, atau daftar data).
+==============================================================================
+*/
 
 void main() {
   runApp(const CourseExplorerApp());
