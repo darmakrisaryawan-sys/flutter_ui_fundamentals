@@ -21,6 +21,14 @@ TAHAP 3 - LIFTING STATE UP & SINGLE SOURCE OF TRUTH
 - Child widget (`CourseCard` dan `CourseSummary`) TIDAK menyimpan salinan state
   favorite sendiri, melainkan menerima nilai melalui constructor (`isFavorite`,
   `favoriteCount`) dan mengirim aksi ke parent melalui callback (`onFavoriteChanged`).
+
+TAHAP 4 - VALUENOTIFIER vs SETSTATE
+==============================================================================
+- `setState()` membangun ulang seluruh subtree method `build()` dari widget
+  StatefulWidget pemiliknya, meskipun hanya satu angka kecil yang berubah.
+- `ValueNotifier<int>` + `ValueListenableBuilder<int>` memungkinkan hanya widget
+  di dalam `builder` yang dibangun ulang saat `.value` berubah, tanpa memanggil
+  `setState()` pada parent.
 ==============================================================================
 */
 
@@ -137,6 +145,17 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
   // SINGLE SOURCE OF TRUTH: satu-satunya tempat penyimpanan state favorite.
   final Set<String> favoriteIds = {'MOB01', 'MOB03'};
 
+  // TAHAP 4: ValueNotifier<int> untuk memantau satu nilai sederhana
+  // (jumlah favorite) tanpa memanggil setState() pada seluruh parent.
+  late final ValueNotifier<int> favoriteCountNotifier =
+      ValueNotifier<int>(favoriteIds.length);
+
+  @override
+  void dispose() {
+    favoriteCountNotifier.dispose();
+    super.dispose();
+  }
+
   void toggleFavorite(String courseId) {
     setState(() {
       if (favoriteIds.contains(courseId)) {
@@ -144,12 +163,14 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       } else {
         favoriteIds.add(courseId);
       }
+      favoriteCountNotifier.value = favoriteIds.length;
     });
   }
 
   void clearFavorites() {
     setState(() {
       favoriteIds.clear();
+      favoriteCountNotifier.value = 0;
     });
   }
 
@@ -158,15 +179,17 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     final pages = [
       HomeScreen(
         favoriteIds: favoriteIds,
+        favoriteCountNotifier: favoriteCountNotifier,
         onFavoriteChanged: toggleFavorite,
         onClearFavorites: clearFavorites,
       ),
       CoursesScreen(
         favoriteIds: favoriteIds,
+        favoriteCountNotifier: favoriteCountNotifier,
         onFavoriteChanged: toggleFavorite,
         onClearFavorites: clearFavorites,
       ),
-      ProfileScreen(favoriteCount: favoriteIds.length),
+      ProfileScreen(favoriteCountNotifier: favoriteCountNotifier),
     ];
 
     return Scaffold(
@@ -229,15 +252,16 @@ class StudentIdentityBanner extends StatelessWidget {
 }
 
 // Widget ringkasan Courses & Favorites (sesuai tampilan worksheet)
+// Kotak Favorites memakai ValueListenableBuilder agar hanya angkanya yang rebuild.
 class CourseSummary extends StatelessWidget {
   final int totalCourses;
-  final int favoriteCount;
+  final ValueNotifier<int> favoriteCountNotifier;
   final VoidCallback? onClearFavorites;
 
   const CourseSummary({
     super.key,
     required this.totalCourses,
-    required this.favoriteCount,
+    required this.favoriteCountNotifier,
     this.onClearFavorites,
   });
 
@@ -250,26 +274,96 @@ class CourseSummary extends StatelessWidget {
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: _SummaryBox(
-            label: 'Favorites',
-            value: '$favoriteCount',
-            trailing: (favoriteCount > 0 && onClearFavorites != null)
-                ? TextButton(
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                      minimumSize: const Size(0, 0),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onPressed: onClearFavorites,
-                    child: const Text(
-                      'Reset',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  )
-                : null,
+          child: ValueListenableBuilder<int>(
+            valueListenable: favoriteCountNotifier,
+            builder: (context, count, child) {
+              return _SummaryBox(
+                label: 'Favorites',
+                value: '$count',
+                trailing: (count > 0 && onClearFavorites != null)
+                    ? TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: const Size(0, 0),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: onClearFavorites,
+                        child: const Text(
+                          'Reset',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      )
+                    : null,
+              );
+            },
           ),
         ),
       ],
+    );
+  }
+}
+
+// Eksperimen khusus Tahap 4: mengubah ValueNotifier.value TANPA memanggil setState().
+class FavoriteCounterExperiment extends StatelessWidget {
+  final ValueNotifier<int> counter;
+
+  const FavoriteCounterExperiment({super.key, required this.counter});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFD0E1F2)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.bolt_rounded,
+            size: 20,
+            color: Color(0xFF1565C0),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ValueListenableBuilder<int>(
+              valueListenable: counter,
+              builder: (context, value, child) {
+                return Text(
+                  'Counter Favorit (ValueNotifier): $value',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF143A66),
+                  ),
+                );
+              },
+            ),
+          ),
+          IconButton(
+            tooltip: 'Kurangi',
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              if (counter.value > 0) counter.value--;
+            },
+            icon: const Icon(Icons.remove_circle_outline, size: 20),
+            color: const Color(0xFF1565C0),
+          ),
+          IconButton(
+            tooltip: 'Tambah',
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              counter.value++;
+            },
+            icon: const Icon(Icons.add_circle_outline, size: 20),
+            color: const Color(0xFF1565C0),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -328,12 +422,14 @@ class _SummaryBox extends StatelessWidget {
 
 class HomeScreen extends StatelessWidget {
   final Set<String> favoriteIds;
+  final ValueNotifier<int> favoriteCountNotifier;
   final ValueChanged<String> onFavoriteChanged;
   final VoidCallback onClearFavorites;
 
   const HomeScreen({
     super.key,
     required this.favoriteIds,
+    required this.favoriteCountNotifier,
     required this.onFavoriteChanged,
     required this.onClearFavorites,
   });
@@ -351,10 +447,12 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: 14),
           CourseSummary(
             totalCourses: courseList.length,
-            favoriteCount: favoriteIds.length,
+            favoriteCountNotifier: favoriteCountNotifier,
             onClearFavorites: onClearFavorites,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          FavoriteCounterExperiment(counter: favoriteCountNotifier),
+          const SizedBox(height: 14),
           for (final course in previewCourses) ...[
             CourseCard(
               course: course,
@@ -488,12 +586,14 @@ class _CourseCardState extends State<CourseCard> {
 
 class CoursesScreen extends StatelessWidget {
   final Set<String> favoriteIds;
+  final ValueNotifier<int> favoriteCountNotifier;
   final ValueChanged<String> onFavoriteChanged;
   final VoidCallback onClearFavorites;
 
   const CoursesScreen({
     super.key,
     required this.favoriteIds,
+    required this.favoriteCountNotifier,
     required this.onFavoriteChanged,
     required this.onClearFavorites,
   });
@@ -509,7 +609,7 @@ class CoursesScreen extends StatelessWidget {
           const SizedBox(height: 14),
           CourseSummary(
             totalCourses: courseList.length,
-            favoriteCount: favoriteIds.length,
+            favoriteCountNotifier: favoriteCountNotifier,
             onClearFavorites: onClearFavorites,
           ),
           const SizedBox(height: 16),
@@ -528,9 +628,9 @@ class CoursesScreen extends StatelessWidget {
 }
 
 class ProfileScreen extends StatelessWidget {
-  final int favoriteCount;
+  final ValueNotifier<int> favoriteCountNotifier;
 
-  const ProfileScreen({super.key, required this.favoriteCount});
+  const ProfileScreen({super.key, required this.favoriteCountNotifier});
 
   @override
   Widget build(BuildContext context) {
@@ -564,7 +664,7 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: 20),
             CourseSummary(
               totalCourses: courseList.length,
-              favoriteCount: favoriteCount,
+              favoriteCountNotifier: favoriteCountNotifier,
             ),
           ],
         ),

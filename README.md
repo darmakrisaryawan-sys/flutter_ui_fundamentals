@@ -48,3 +48,15 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - Widget child (`CourseCard`, `CourseSummary`, `HomeScreen`, `CoursesScreen`, `ProfileScreen`) tidak menyimpan salinan state favorite sendiri.
 - Data dikirim turun melalui constructor (`isFavorite`, `favoriteCount`) dan aksi perubahan dikirim naik melalui callback (`onFavoriteChanged`, `onClearFavorites`), sehingga seluruh tampilan tetap sinkron.
 - Tampilan UI juga disesuaikan mengikuti desain mockup pada Worksheet Pertemuan 6 (header biru, banner `NIM • Nama`, kartu ringkasan `Courses` dan `Favorites`, serta kartu course berbingkai bersih).
+
+### Tahap 4: `ValueNotifier` dan `ValueListenableBuilder`
+
+- Menambahkan `ValueNotifier<int> favoriteCountNotifier` pada `_MainNavigationPageState` (beserta `dispose()`).
+- Menampilkan jumlah favorite di `CourseSummary` dan `FavoriteCounterExperiment` menggunakan `ValueListenableBuilder<int>`.
+- Tombol `-` dan `+` pada `FavoriteCounterExperiment` mengubah `counter.value` secara langsung tanpa memanggil `setState()` pada parent.
+
+| Aspek | `setState()` | `ValueNotifier` + `ValueListenableBuilder` |
+|-------|--------------|--------------------------------------------|
+| Cakupan rebuild | Seluruh subtree `build()` milik widget pemilik state | Hanya widget di dalam `builder` `ValueListenableBuilder` |
+| Cocok untuk | Local UI state sederhana di dalam 1 widget | 1 nilai sederhana yang ingin dipantau secara spesifik |
+| Pemicu update | Memanggil `setState(() { ... })` | Mengubah properti `.value` |
