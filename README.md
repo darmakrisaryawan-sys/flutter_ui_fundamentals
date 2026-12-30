@@ -218,3 +218,10 @@ Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan m
 | `credits` | `int` | Jumlah SKS |
 | `status` | `String` | Status course (`planned`, `active`, atau `done`) |
 | `created_at` | `String` | Timestamp ISO-8601 waktu pembuatan data |
+
+### Tahap 2: HTTP GET dari Flutter
+
+- Menambahkan konstanta `apiBaseUrl = 'https://course-api-pearl.vercel.app'` dan `apiUrl = '$apiBaseUrl/courses'` di `lib/main.dart`.
+- Menambahkan function asynchronous sementara `fetchCourses()` menggunakan `http.get(Uri.parse(apiUrl))` yang memeriksa `statusCode == 200` dan mem-parsing `jsonDecode(response.body) as List<dynamic>`.
+- Jumlah item ditampilkan melalui `debugPrint` saat aplikasi dimulai.
+- Pengujian endpoint salah (`/coursez`) mengembalikan status `404` dan memicu `Exception('HTTP 404: ...')`; setelah uji selesai, endpoint dikembalikan ke `/courses`.

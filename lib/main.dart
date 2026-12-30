@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'providers/course_provider.dart';
@@ -12,10 +15,30 @@ export 'constants.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Tahap 14  : Integrasi Course Explorer v2 (Provider + Architecture + Responsive Navigation)
+// Pertemuan 7 - Tahap 2 : HTTP GET dari Flutter (sementara sebelum dipindah ke service di Tahap 4)
+
+const String apiBaseUrl = 'https://course-api-pearl.vercel.app';
+const String apiUrl = '$apiBaseUrl/courses';
+
+Future<List<dynamic>> fetchCourses() async {
+  final response = await http.get(Uri.parse(apiUrl));
+
+  if (response.statusCode == 200) {
+    return jsonDecode(response.body) as List<dynamic>;
+  }
+
+  throw Exception('HTTP ${response.statusCode}: ${response.body}');
+}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Uji sementara HTTP GET dari Flutter
+  fetchCourses().then((items) {
+    debugPrint('GET $apiUrl berhasil: ${items.length} courses');
+  }).catchError((Object error) {
+    debugPrint('GET $apiUrl gagal: $error');
+  });
 
   final courseService = CourseService();
   final courseRepository = CourseRepository(courseService);
