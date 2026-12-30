@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
@@ -41,6 +42,8 @@ class ProfileService {
         .select()
         .eq('id', user.id)
         .maybeSingle();
+
+    debugPrint('ProfileService.getMyProfile user=${user.id} (${user.email}) data=$data');
 
     return data == null ? null : UserProfile.fromMap(data);
   }

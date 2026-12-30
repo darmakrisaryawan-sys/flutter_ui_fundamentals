@@ -21,12 +21,18 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final Future<UserProfile?> _profileFuture;
+  late Future<UserProfile?> _profileFuture;
 
   @override
   void initState() {
     super.initState();
     _profileFuture = ProfileService().getMyProfile();
+  }
+
+  void _reloadProfile() {
+    setState(() {
+      _profileFuture = ProfileService().getMyProfile();
+    });
   }
 
   Future<void> _logout() async {
@@ -113,6 +119,11 @@ class _HomePageState extends State<HomePage> {
             title: Text('Course Data Manager ($userRole)'),
             actions: [
               IconButton(
+                tooltip: 'Refresh Role & Profil',
+                icon: const Icon(Icons.refresh),
+                onPressed: _reloadProfile,
+              ),
+              IconButton(
                 tooltip: 'Logout',
                 icon: const Icon(Icons.logout),
                 onPressed: _logout,
@@ -126,8 +137,44 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 10),
               if (snapshot.connectionState == ConnectionState.waiting)
                 const LinearProgressIndicator(minHeight: 2)
-              else
+              else if (snapshot.hasError)
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3F3),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFF2B8B5)),
+                  ),
+                  child: Text(
+                    'Gagal memuat profil dari Supabase: ${snapshot.error}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF7F1D1D),
+                    ),
+                  ),
+                )
+              else ...[
                 _buildUserInfoCard(profile),
+                if (profile == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF8E1),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFFFE082)),
+                      ),
+                      child: const Text(
+                        'Data profil belum ditemukan di tabel public.profiles (atau terblokir RLS), sehingga role default "seeker" ditampilkan.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFFE65100),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 12),
 
               // Tombol "Tambah Course" hanya muncul untuk role owner & admin
