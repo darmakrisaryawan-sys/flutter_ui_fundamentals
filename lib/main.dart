@@ -1,9 +1,11 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app_keys.dart';
 import 'config/supabase_config.dart';
+import 'firebase_options.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/courses_page.dart';
@@ -18,10 +20,14 @@ export 'constants.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 12 : Data source aktif beralih ke Supabase
+// Worksheet 9 - Praktik 7 : Konfigurasi Firebase Cloud Messaging (FCM)
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   await Supabase.initialize(
     url: supabaseUrl,
@@ -50,7 +56,6 @@ Future<void> main() async {
     ),
   );
 }
-
 
 class CourseExplorerApp extends StatelessWidget {
   const CourseExplorerApp({super.key});
@@ -120,7 +125,8 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
               children: [
                 NavigationRail(
                   backgroundColor: const Color(0xFFEAF2FA),
-                  indicatorColor: const Color(0xFF1565C0).withValues(alpha: 0.14),
+                  indicatorColor:
+                      const Color(0xFF1565C0).withValues(alpha: 0.14),
                   selectedIndex: currentIndex,
                   onDestinationSelected: (index) =>
                       setState(() => currentIndex = index),
