@@ -168,3 +168,17 @@ Arah dependency pada aplikasi ini sudah mengikuti pola satu arah:
 - Seluruh tahapan Worksheet Pertemuan 6 (Tahap 0–17) telah selesai diimplementasikan, di-commit per tahap, dan di-push ke remote GitHub.
 - Working tree bersih, tidak mengandung secret, token, keystore, atau file build.
 - Aplikasi akhir: **Course Explorer v2** dengan identitas **Made Darma Krisaryawan (`2415051081`)**.
+
+---
+
+## Worksheet Pertemuan 7: RESTful API, Backend Services & Database Integration
+
+- **Nama Mahasiswa**: Made Darma Krisaryawan
+- **NIM**: 2415051081
+- **Branch Utama**: `main` (lanjutan langsung dari Pertemuan 6; snapshot akhir Pertemuan 6 ditandai tag `pertemuan-6-final` pada commit `95ce995`).
+
+### Tahap 0: Persiapan Project, Repository, dan Dependency
+
+- Menggunakan project **Course Explorer v2** dari Pertemuan 6 sebagai basis **Course Data Manager**.
+- Menambahkan dependency `http` (`flutter pub add http`) dan menjalankan `flutter pub get`.
+- Struktur layer Pertemuan 6 (`models/`, `services/`, `repositories/`, `providers/`, `screens/`, `widgets/`) dan identitas mahasiswa tetap terjaga.
