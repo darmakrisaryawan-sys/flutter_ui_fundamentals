@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'course_provider.dart';
 import 'models/course.dart';
+import 'repositories/course_repository.dart';
 import 'services/course_service.dart';
 
 const String studentName = 'Made Darma Krisaryawan';
@@ -24,16 +25,12 @@ TAHAP 7 - context.watch(), context.read(), DAN Consumer
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Tahap 9: Uji sementara CourseService melalui debugPrint.
-  CourseService().loadCourses().then((courses) {
-    debugPrint('CourseService loaded ${courses.length} courses');
-  }).catchError((Object error) {
-    debugPrint('CourseService error: $error');
-  });
+  final courseService = CourseService();
+  final courseRepository = CourseRepository(courseService);
 
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(),
+      create: (_) => CourseProvider(courseRepository),
       child: const CourseExplorerApp(),
     ),
   );

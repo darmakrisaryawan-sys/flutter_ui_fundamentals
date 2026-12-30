@@ -90,3 +90,9 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - Membuat file `lib/services/course_service.dart` berisi class `CourseService`.
 - Memindahkan proses `rootBundle.loadString('assets/data/student_data.json')` dan `jsonDecode()` ke dalam method `Future<List<Course>> loadCourses()`.
 - Memastikan asset `assets/data/` sudah terdaftar di `pubspec.yaml` dan menguji `CourseService` sementara melalui `debugPrint` saat aplikasi dimulai.
+
+### Tahap 10: Repository Pattern
+
+- Membuat file `lib/repositories/course_repository.dart` berisi class `CourseRepository` yang menerima `CourseService` melalui constructor.
+- Menyediakan method `Future<List<Course>> getCourses()` sebagai abstraksi data.
+- Menghubungkan `CourseProvider` ke `CourseRepository` (bukan langsung ke `rootBundle` atau `CourseService`), dan menyuntikkannya dari `main.dart`.
