@@ -8,6 +8,7 @@ import 'repositories/course_repository.dart';
 import 'screens/courses_page.dart';
 import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
+import 'screens/login_page.dart';
 import 'services/course_data_source.dart';
 import 'services/course_supabase_service.dart';
 
@@ -68,7 +69,7 @@ class CourseExplorerApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const MainNavigationPage(),
+      home: const LoginPage(),
     );
   }
 }

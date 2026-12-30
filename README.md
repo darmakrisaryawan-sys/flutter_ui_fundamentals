@@ -300,3 +300,17 @@ Aplikasi **Course Data Manager** (pengembangan dari Course Explorer v2) telah se
 **Security Checklist:**
 - Tidak ada `service_role` key, password database, atau file `.env` rahasia di dalam repository.
 - Policy RLS permisif hanya digunakan untuk lingkungan praktikum.
+
+---
+
+## Worksheet 9: Authentication, Authorization & Push Notifications
+
+- **Branch**: `feature/auth-notification`
+- **Studi Kasus**: Pengembangan langsung dari project **Course Data Manager** (bukan project baru KosFinder).
+
+### Praktik 1: Authentication Flow
+
+- Menambahkan `lib/services/auth_service.dart` (`AuthService`) untuk `register`, `login`, `logout`, `currentUser`, dan `currentSession` menggunakan Supabase Auth.
+- Menambahkan `lib/screens/register_page.dart` (`RegisterPage`) dengan input email, password, konfirmasi password, dan validasi.
+- Menambahkan `lib/screens/login_page.dart` (`LoginPage`) dengan input email, password, navigasi ke Register, dan redirect ke `MainNavigationPage` setelah login berhasil.
+- Mengarahkan `home` pada `lib/main.dart` ke `LoginPage`.
