@@ -7,6 +7,7 @@ import 'screens/courses_page.dart';
 import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
 import 'services/course_api_service.dart';
+import 'services/course_data_source.dart';
 
 export 'constants.dart';
 
@@ -19,12 +20,12 @@ const String apiBaseUrl = 'https://course-api-pearl.vercel.app';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  final courseApiService = CourseApiService(apiBaseUrl);
-  final courseRepository = CourseRepository(courseApiService);
+  final CourseDataSource dataSource = CourseApiService(apiBaseUrl);
+  final repository = CourseRepository(dataSource);
 
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(courseRepository)..loadCourses(),
+      create: (_) => CourseProvider(repository)..loadCourses(),
       child: const CourseExplorerApp(),
     ),
   );

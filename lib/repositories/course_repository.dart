@@ -1,22 +1,22 @@
 import '../models/course.dart';
-import '../services/course_api_service.dart';
+import '../services/course_data_source.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 8 : Repository Layer
+// Pertemuan 7 - Tahap 9 : Repository Pattern dengan CourseDataSource
 
 class CourseRepository {
-  final CourseApiService apiService;
+  final CourseDataSource dataSource;
 
-  CourseRepository(this.apiService);
+  CourseRepository(this.dataSource);
 
-  Future<List<Course>> getCourses() => apiService.getCourses();
+  Future<List<Course>> getCourses() => dataSource.getCourses();
 
   Future<Course> createCourse(Course course) =>
-      apiService.createCourse(course);
+      dataSource.createCourse(course);
 
   Future<void> updateCourse(int id, Course course) =>
-      apiService.updateCourse(id, course);
+      dataSource.updateCourse(id, course);
 
-  Future<void> deleteCourse(int id) => apiService.deleteCourse(id);
+  Future<void> deleteCourse(int id) => dataSource.deleteCourse(id);
 }
