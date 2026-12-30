@@ -252,3 +252,18 @@ Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan m
 - Membuat form `lib/screens/course_form_page.dart` untuk input `code`, `title`, `credits`, dan `status` (`planned`/`active`/`done`) lengkap dengan validasi.
 - Menonaktifkan tombol **Simpan Course** saat `_isSaving == true` untuk mencegah submit ganda, menampilkan `SnackBar`, dan memeriksa `if (!mounted) return;` setelah `await`.
 - Menambahkan tombol **`+ Tambah Course`** pada `HomePage` dan `CoursesPage` sesuai mockup worksheet (**Course Data Manager**).
+
+### Tahap 11: Skema Database Supabase (`courses`)
+
+Tabel `public.courses` dibuat pada Supabase (PostgreSQL) dengan struktur:
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | `bigint (identity)` | Primary key |
+| `code` | `text` | Kode course (`unique`, `not null`) |
+| `title` | `text` | Judul course (`not null`) |
+| `credits` | `integer` | Jumlah SKS (`check > 0`) |
+| `status` | `text` | `planned` / `active` / `done` (`CHECK constraint`) |
+| `created_at` | `timestamp with time zone` | Waktu pembuatan (otomatis) |
+
+**Catatan Keamanan (RLS):** Row Level Security (RLS) diaktifkan dengan policy permisif (`using (true)`, `with check (true)`) **khusus untuk kebutuhan praktikum/laboratorium**, bukan pola produksi.
