@@ -113,3 +113,10 @@ Merapikan `lib/` berdasarkan tanggung jawab (*separation of concerns*):
 - `lib/providers/course_provider.dart`: state management `ChangeNotifier` (courses, loading, error, favorites).
 - `lib/screens/`: halaman `home_page.dart`, `courses_page.dart`, `course_detail_page.dart`, dan `profile_page.dart`.
 - `lib/widgets/`: komponen UI reusable (`course_card.dart`, `course_summary.dart`, `student_identity_banner.dart`, `async_course_list_section.dart`).
+
+### Tahap 13: Shared Favorites di Beberapa Screen
+
+- Menambahkan halaman `lib/screens/favorites_page.dart` (`FavoritesPage`) yang hanya menampilkan daftar course favorit dari `CourseProvider.favoriteCourses`.
+- Memperbarui `CourseDetailPage` dengan ikon favorit di AppBar, status chip `Favorit / Biasa`, serta tombol toggle favorit.
+- Mengganti tab ketiga navigasi menjadi **`Favorites`** (Home, Courses, Favorites) sesuai mockup worksheet.
+- Perubahan status favorit di `CourseCard`, `CourseDetailPage`, atau `FavoritesPage` langsung sinkron karena bersumber dari satu `CourseProvider`.

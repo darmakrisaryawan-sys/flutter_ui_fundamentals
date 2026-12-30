@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/courses_page.dart';
+import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
-import 'screens/profile_page.dart';
 import 'services/course_service.dart';
 
 export 'constants.dart';
@@ -78,7 +78,7 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
     const pages = [
       HomePage(),
       CoursesPage(),
-      ProfilePage(),
+      FavoritesPage(),
     ];
 
     return Scaffold(
@@ -104,9 +104,9 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
               label: 'Courses',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person, color: Color(0xFF1565C0)),
-              label: 'Profile',
+              icon: Icon(Icons.favorite_outline),
+              selectedIcon: Icon(Icons.favorite, color: Color(0xFF1565C0)),
+              label: 'Favorites',
             ),
           ],
         ),

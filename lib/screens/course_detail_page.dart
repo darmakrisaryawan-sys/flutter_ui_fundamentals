@@ -26,7 +26,21 @@ class CourseDetailPage extends StatelessWidget {
     final isFavorite = context.watch<CourseProvider>().isFavorite(course.code);
 
     return Scaffold(
-      appBar: AppBar(title: Text(course.code)),
+      appBar: AppBar(
+        title: Text(course.code),
+        actions: [
+          IconButton(
+            tooltip: isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit',
+            onPressed: () {
+              context.read<CourseProvider>().toggleFavorite(course.code);
+            },
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border,
+              color: isFavorite ? Colors.redAccent.shade100 : Colors.white,
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -42,13 +56,31 @@ class CourseDetailPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  course.title,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF143A66),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        course.title,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF143A66),
+                        ),
+                      ),
+                    ),
+                    Chip(
+                      avatar: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        size: 16,
+                        color: isFavorite
+                            ? Colors.redAccent
+                            : const Color(0xFF607D8B),
+                      ),
+                      label: Text(isFavorite ? 'Favorit' : 'Biasa'),
+                      backgroundColor: const Color(0xFFEAF2FA),
+                      side: BorderSide.none,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Text(
