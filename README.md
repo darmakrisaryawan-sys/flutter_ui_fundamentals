@@ -84,3 +84,9 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - Membuat file `lib/models/course.dart` berisi model `Course` dengan field `code`, `title`, `credits`, dan `status`.
 - Menambahkan factory constructor `Course.fromJson(Map<String, dynamic> json)` serta method `toJson()`.
 - Mengubah data `courseList` di `lib/main.dart` agar diparsing menjadi object `Course` menggunakan `Course.fromJson(...)` dan menampilkannya di `CourseCard`.
+
+### Tahap 9: Service / Data Source
+
+- Membuat file `lib/services/course_service.dart` berisi class `CourseService`.
+- Memindahkan proses `rootBundle.loadString('assets/data/student_data.json')` dan `jsonDecode()` ke dalam method `Future<List<Course>> loadCourses()`.
+- Memastikan asset `assets/data/` sudah terdaftar di `pubspec.yaml` dan menguji `CourseService` sementara melalui `debugPrint` saat aplikasi dimulai.
