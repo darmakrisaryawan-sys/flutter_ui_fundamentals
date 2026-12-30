@@ -267,3 +267,15 @@ Tabel `public.courses` dibuat pada Supabase (PostgreSQL) dengan struktur:
 | `created_at` | `timestamp with time zone` | Waktu pembuatan (otomatis) |
 
 **Catatan Keamanan (RLS):** Row Level Security (RLS) diaktifkan dengan policy permisif (`using (true)`, `with check (true)`) **khusus untuk kebutuhan praktikum/laboratorium**, bukan pola produksi.
+
+### Tahap 16: Integrasi Course Data Manager
+
+Aplikasi **Course Data Manager** (pengembangan dari Course Explorer v2) telah selesai diintegrasikan dengan backend **Supabase** menggunakan arsitektur:
+`UI / Screens` → `CourseProvider` → `CourseRepository` → `CourseDataSource` → `CourseSupabaseService`
+
+**Hasil Pengujian Integrasi:**
+- Read / SELECT: Berhasil memuat data awal dari tabel `courses`.
+- Create / INSERT: Berhasil menambah course baru dan tersimpan di database.
+- Update / UPDATE: Berhasil mengubah data course dan ter-refresh di UI.
+- Delete / DELETE: Berhasil menghapus course dengan dialog konfirmasi dan membersihkan favorites.
+- Error & Retry State: Teruji tanpa crash saat nama tabel/koneksi salah.
