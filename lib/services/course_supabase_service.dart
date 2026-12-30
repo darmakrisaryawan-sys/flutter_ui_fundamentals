@@ -5,7 +5,7 @@ import 'course_data_source.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 14 : SELECT, INSERT & UPDATE data courses di Supabase
+// Pertemuan 7 - Tahap 15 : CRUD Lengkap (SELECT, INSERT, UPDATE, DELETE) di Supabase
 
 class CourseSupabaseService implements CourseDataSource {
   final SupabaseClient supabase = Supabase.instance.client;
@@ -41,7 +41,11 @@ class CourseSupabaseService implements CourseDataSource {
         .eq('id', id);
   }
 
-  // Sementara, agar kelas tetap dapat dikompilasi (dilengkapi di Tahap 15):
   @override
-  Future<void> deleteCourse(int id) => throw UnimplementedError();
+  Future<void> deleteCourse(int id) async {
+    await supabase
+        .from('courses')
+        .delete()
+        .eq('id', id);
+  }
 }
