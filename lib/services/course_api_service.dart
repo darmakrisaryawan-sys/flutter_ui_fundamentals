@@ -5,7 +5,7 @@ import '../models/course.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 7 : HTTP PUT/PATCH (Memperbarui Resource)
+// Pertemuan 7 - Tahap 8 : HTTP DELETE (Menghapus Resource)
 
 class CourseApiService {
   final String baseUrl;
@@ -50,6 +50,16 @@ class CourseApiService {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('Gagal memperbarui course (HTTP ${response.statusCode})');
+    }
+  }
+
+  Future<void> deleteCourse(int id) async {
+    final response = await http.delete(
+      Uri.parse('$baseUrl/courses/$id'),
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('Gagal menghapus course (HTTP ${response.statusCode})');
     }
   }
 }

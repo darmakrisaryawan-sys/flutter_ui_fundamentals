@@ -5,7 +5,7 @@ import '../repositories/course_repository.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 7 : State Management (CourseProvider)
+// Pertemuan 7 - Tahap 8 : State Management (CourseProvider)
 
 class CourseProvider extends ChangeNotifier {
   final CourseRepository repository;
@@ -20,7 +20,6 @@ class CourseProvider extends ChangeNotifier {
 
   Set<String> get favoriteCodes => _favoriteCodes;
 
-  // <-- TAMBAHKAN INI
   int get favoriteCount => _favoriteCodes.length;
 
   List<Course> get favoriteCourses =>
@@ -37,7 +36,6 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // <-- TAMBAHKAN INI
   void clearFavorites() {
     _favoriteCodes.clear();
     notifyListeners();
@@ -85,6 +83,28 @@ class CourseProvider extends ChangeNotifier {
 
     try {
       await repository.updateCourse(id, course);
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = e.toString();
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteCourse(int id, {String? code}) async {
+    isSaving = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      await repository.deleteCourse(id);
+      // Hapus juga dari favorites agar tidak tersisa data yatim
+      if (code != null) {
+        _favoriteCodes.remove(code);
+      }
       await loadCourses();
       return true;
     } catch (e) {
