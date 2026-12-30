@@ -102,3 +102,14 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - Memperbarui `CourseProvider` dengan state `courses`, `isLoading`, `error`, dan method async `loadCourses()`.
 - Menampilkan `CircularProgressIndicator` saat `isLoading == true`, pesan error + tombol `Coba Lagi` saat `error != null`, dan daftar course dari `assets/data/student_data.json` saat sukses.
 - Menghapus data `courseList` hardcoded dari `lib/main.dart`.
+
+### Tahap 12: Refactor Struktur Folder
+
+Merapikan `lib/` berdasarkan tanggung jawab (*separation of concerns*):
+- `lib/constants.dart`: konstanta identitas mahasiswa (`studentName`, `studentId`).
+- `lib/models/course.dart`: model data `Course` dan `fromJson()`.
+- `lib/services/course_service.dart`: pembacaan JSON asset dengan `rootBundle` dan `jsonDecode`.
+- `lib/repositories/course_repository.dart`: abstraksi akses data bagi Provider.
+- `lib/providers/course_provider.dart`: state management `ChangeNotifier` (courses, loading, error, favorites).
+- `lib/screens/`: halaman `home_page.dart`, `courses_page.dart`, `course_detail_page.dart`, dan `profile_page.dart`.
+- `lib/widgets/`: komponen UI reusable (`course_card.dart`, `course_summary.dart`, `student_identity_banner.dart`, `async_course_list_section.dart`).

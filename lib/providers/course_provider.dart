@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
-import 'models/course.dart';
-import 'repositories/course_repository.dart';
+import '../models/course.dart';
+import '../repositories/course_repository.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Tahap 11  : Provider Async State (loading, success, error)
+// Tahap 12  : Dipindahkan ke lib/providers/course_provider.dart
 
 class CourseProvider extends ChangeNotifier {
   final CourseRepository repository;
@@ -32,6 +32,9 @@ class CourseProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  List<Course> get favoriteCourses =>
+      courses.where((course) => favorites.contains(course.code)).toList();
 
   bool isFavorite(String code) => favorites.contains(code);
 
