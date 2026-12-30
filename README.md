@@ -96,3 +96,9 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - Membuat file `lib/repositories/course_repository.dart` berisi class `CourseRepository` yang menerima `CourseService` melalui constructor.
 - Menyediakan method `Future<List<Course>> getCourses()` sebagai abstraksi data.
 - Menghubungkan `CourseProvider` ke `CourseRepository` (bukan langsung ke `rootBundle` atau `CourseService`), dan menyuntikkannya dari `main.dart`.
+
+### Tahap 11: Provider untuk Async State
+
+- Memperbarui `CourseProvider` dengan state `courses`, `isLoading`, `error`, dan method async `loadCourses()`.
+- Menampilkan `CircularProgressIndicator` saat `isLoading == true`, pesan error + tombol `Coba Lagi` saat `error != null`, dan daftar course dari `assets/data/student_data.json` saat sukses.
+- Menghapus data `courseList` hardcoded dari `lib/main.dart`.

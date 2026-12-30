@@ -11,14 +11,13 @@ const String studentId = '2415051081';
 
 /*
 ==============================================================================
-TAHAP 7 - context.watch(), context.read(), DAN Consumer
+TAHAP 11 - PROVIDER UNTUK ASYNC STATE (loading, success, error)
 ==============================================================================
-- context.watch<CourseProvider>() : dipakai di `CourseSummary` untuk membaca
-  jumlah favorit secara reaktif (auto-rebuild saat `notifyListeners()` dipanggil).
-- context.read<CourseProvider>()  : dipakai di callback `onPressed` tombol
-  favorit dan tombol `Reset` karena hanya memicu aksi tanpa listen/rebuild.
-- Consumer<CourseProvider>        : membungkus area kecil UI (ikon favorit pada
-  `CourseCard`) agar hanya ikon tersebut yang rebuild saat status favorit berubah.
+- Data course tidak lagi hardcoded di `main.dart`.
+- Alur data: `assets/data/student_data.json` -> `CourseService` ->
+  `CourseRepository` -> `CourseProvider.loadCourses()` -> UI.
+- UI menampilkan `CircularProgressIndicator` saat `isLoading == true`, pesan
+  error + tombol `Coba Lagi` saat `error != null`, dan daftar course saat sukses.
 ==============================================================================
 */
 
@@ -30,7 +29,7 @@ void main() {
 
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(courseRepository),
+      create: (_) => CourseProvider(courseRepository)..loadCourses(),
       child: const CourseExplorerApp(),
     ),
   );
@@ -71,40 +70,6 @@ class CourseExplorerApp extends StatelessWidget {
   }
 }
 
-// Tahap 8: Contoh parsing data JSON menjadi object Course menggunakan Course.fromJson().
-final List<Course> courseList = [
-  Course.fromJson({
-    'code': 'MOB01',
-    'title': 'Git & GitHub',
-    'credits': 2,
-    'status': 'done',
-  }),
-  Course.fromJson({
-    'code': 'MOB02',
-    'title': 'Dart Fundamentals',
-    'credits': 2,
-    'status': 'done',
-  }),
-  Course.fromJson({
-    'code': 'MOB03',
-    'title': 'Flutter UI Fundamentals',
-    'credits': 3,
-    'status': 'active',
-  }),
-  Course.fromJson({
-    'code': 'MOB04',
-    'title': 'Navigation',
-    'credits': 2,
-    'status': 'planned',
-  }),
-  Course.fromJson({
-    'code': 'MOB05',
-    'title': 'State Management',
-    'credits': 3,
-    'status': 'planned',
-  }),
-];
-
 class MainNavigationPage extends StatefulWidget {
   const MainNavigationPage({super.key});
 
@@ -118,7 +83,6 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Tidak ada lagi prop drilling favoriteIds/callback ke setiap screen!
     const pages = [
       HomeScreen(),
       CoursesScreen(),
@@ -184,22 +148,20 @@ class StudentIdentityBanner extends StatelessWidget {
   }
 }
 
-// Widget ringkasan Courses & Favorites menggunakan context.watch() dan context.read().
 class CourseSummary extends StatelessWidget {
-  final int totalCourses;
   final bool showReset;
 
   const CourseSummary({
     super.key,
-    required this.totalCourses,
     this.showReset = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    // context.watch<CourseProvider>(): mendengarkan perubahan favoriteCount
-    // sehingga kotak Favorites otomatis rebuild saat state berubah.
-    final favoriteCount = context.watch<CourseProvider>().favoriteCount;
+    // context.watch<CourseProvider>(): membaca jumlah courses & favorites secara reaktif.
+    final provider = context.watch<CourseProvider>();
+    final totalCourses = provider.courses.length;
+    final favoriteCount = provider.favoriteCount;
 
     return Row(
       children: [
@@ -218,7 +180,6 @@ class CourseSummary extends StatelessWidget {
                       minimumSize: const Size(0, 0),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    // context.read<CourseProvider>(): hanya memanggil aksi, tanpa listen.
                     onPressed: () {
                       context.read<CourseProvider>().clearFavorites();
                     },
@@ -290,29 +251,93 @@ class _SummaryBox extends StatelessWidget {
   }
 }
 
+// Helper reusable untuk menampilkan kondisi loading, error, atau success list.
+class _AsyncCourseListSection extends StatelessWidget {
+  final int? maxItems;
+
+  const _AsyncCourseListSection({this.maxItems});
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<CourseProvider>();
+
+    if (provider.isLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 40),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (provider.error != null) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF3F3),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFF2B8B5)),
+        ),
+        child: Column(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              'Gagal memuat courses:\n${provider.error}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: Color(0xFF7F1D1D)),
+            ),
+            const SizedBox(height: 12),
+            ElevatedButton.icon(
+              onPressed: () => context.read<CourseProvider>().loadCourses(),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Coba Lagi'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (provider.courses.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: Text(
+            'Belum ada data course.',
+            style: TextStyle(color: Color(0xFF607D8B)),
+          ),
+        ),
+      );
+    }
+
+    final items = maxItems != null
+        ? provider.courses.take(maxItems!).toList()
+        : provider.courses;
+
+    return Column(
+      children: [
+        for (final course in items) ...[
+          CourseCard(course: course),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final previewCourses = courseList.take(3).toList();
-
     return Scaffold(
       appBar: AppBar(title: const Text('Course Explorer')),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
-          const StudentIdentityBanner(),
-          const SizedBox(height: 14),
-          CourseSummary(
-            totalCourses: courseList.length,
-            showReset: true,
-          ),
-          const SizedBox(height: 14),
-          for (final course in previewCourses) ...[
-            CourseCard(course: course),
-            const SizedBox(height: 10),
-          ],
+        children: const [
+          StudentIdentityBanner(),
+          SizedBox(height: 14),
+          CourseSummary(showReset: true),
+          SizedBox(height: 14),
+          _AsyncCourseListSection(maxItems: 3),
         ],
       ),
     );
@@ -386,7 +411,6 @@ class _CourseCardState extends State<CourseCard> {
                       ],
                     ),
                   ),
-                  // Consumer<CourseProvider>: membatasi area rebuild hanya pada ikon favorit.
                   Consumer<CourseProvider>(
                     builder: (context, provider, child) {
                       final isFav = provider.isFavorite(widget.course.code);
@@ -394,7 +418,6 @@ class _CourseCardState extends State<CourseCard> {
                         tooltip: isFav
                             ? 'Hapus dari favorit'
                             : 'Tambah ke favorit',
-                        // context.read<CourseProvider>(): memicu aksi di onPressed tanpa listen.
                         onPressed: () {
                           context
                               .read<CourseProvider>()
@@ -438,18 +461,12 @@ class CoursesScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Courses')),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: [
-          const StudentIdentityBanner(),
-          const SizedBox(height: 14),
-          CourseSummary(
-            totalCourses: courseList.length,
-            showReset: true,
-          ),
-          const SizedBox(height: 16),
-          for (final course in courseList) ...[
-            CourseCard(course: course),
-            const SizedBox(height: 10),
-          ],
+        children: const [
+          StudentIdentityBanner(),
+          SizedBox(height: 14),
+          CourseSummary(showReset: true),
+          SizedBox(height: 16),
+          _AsyncCourseListSection(),
         ],
       ),
     );
@@ -466,16 +483,16 @@ class ProfileScreen extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          children: [
-            const StudentIdentityBanner(),
-            const SizedBox(height: 24),
-            const CircleAvatar(
+          children: const [
+            StudentIdentityBanner(),
+            SizedBox(height: 24),
+            CircleAvatar(
               radius: 40,
               backgroundColor: Color(0xFFEAF2FA),
               child: Icon(Icons.person, size: 44, color: Color(0xFF1565C0)),
             ),
-            const SizedBox(height: 12),
-            const Text(
+            SizedBox(height: 12),
+            Text(
               studentName,
               style: TextStyle(
                 fontSize: 18,
@@ -483,13 +500,13 @@ class ProfileScreen extends StatelessWidget {
                 color: Color(0xFF143A66),
               ),
             ),
-            const SizedBox(height: 4),
-            const Text(
+            SizedBox(height: 4),
+            Text(
               'NIM: $studentId',
               style: TextStyle(color: Color(0xFF4A6583)),
             ),
-            const SizedBox(height: 20),
-            CourseSummary(totalCourses: courseList.length),
+            SizedBox(height: 20),
+            CourseSummary(),
           ],
         ),
       ),

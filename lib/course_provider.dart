@@ -5,28 +5,43 @@ import 'repositories/course_repository.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Tahap 5 & 10 : ChangeNotifier terhubung ke CourseRepository
+// Tahap 11  : Provider Async State (loading, success, error)
 
 class CourseProvider extends ChangeNotifier {
   final CourseRepository repository;
 
   CourseProvider(this.repository);
 
+  List<Course> courses = [];
+  bool isLoading = false;
+  String? error;
+
   final Set<String> favorites = {'MOB01', 'MOB03'};
 
-  Future<List<Course>> fetchCoursesFromRepository() {
-    return repository.getCourses();
+  Future<void> loadCourses() async {
+    isLoading = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      courses = await repository.getCourses();
+    } catch (e) {
+      error = e.toString();
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
   }
 
-  bool isFavorite(String id) => favorites.contains(id);
+  bool isFavorite(String code) => favorites.contains(code);
 
   int get favoriteCount => favorites.length;
 
-  void toggleFavorite(String id) {
-    if (favorites.contains(id)) {
-      favorites.remove(id);
+  void toggleFavorite(String code) {
+    if (favorites.contains(code)) {
+      favorites.remove(code);
     } else {
-      favorites.add(id);
+      favorites.add(code);
     }
     notifyListeners();
   }
