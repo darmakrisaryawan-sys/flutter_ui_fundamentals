@@ -321,3 +321,11 @@ Aplikasi **Course Data Manager** (pengembangan dari Course Explorer v2) telah se
 - Menambahkan pengecekan session saat aplikasi dimulai (`AuthService.instance.isLoggedIn`): otomatis masuk ke `MainNavigationPage` jika session aktif, atau `LoginPage` jika belum login.
 - Menambahkan listener `onAuthStateChange` di `main.dart` untuk redirect otomatis saat `AuthChangeEvent.signedOut`.
 - Menambahkan tombol **Logout** (`Icons.logout`) pada AppBar `HomePage`.
+
+### Praktik 3: Menambahkan Role Pengguna
+
+- Menambahkan script SQL `supabase/sql/praktik_3_profiles.sql` (tabel `public.profiles`, RLS `profiles_select_own`, dan trigger `handle_new_user()`).
+- Memperbarui `AuthService.register()` agar mengirim `name` dan `role` (`seeker` / `owner`) ke metadata user.
+- Memperbarui `RegisterPage` dengan input **Nama Lengkap** dan dropdown **Daftar sebagai** (`seeker` / `owner`).
+- Menambahkan `lib/services/profile_service.dart` (`UserProfile` dan `ProfileService.getMyProfile()`).
+- Memperbarui `HomePage` untuk menampilkan kartu profil pengguna aktif (Nama, Email, dan Role).
