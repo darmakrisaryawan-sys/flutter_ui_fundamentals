@@ -185,32 +185,36 @@ Arah dependency pada aplikasi ini sudah mengikuti pola satu arah:
 
 ### Tahap 1: Membaca REST Endpoint dan JSON
 
-Pengujian endpoint dummy REST API (JSONPlaceholder) dilakukan menggunakan `curl`:
+Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan menggunakan `curl`:
 
-- **URL Endpoint**: `https://jsonplaceholder.typicode.com/posts` (contoh uji: `https://jsonplaceholder.typicode.com/posts?_limit=2`)
+- **Base URL (`apiBaseUrl`)**: `https://course-api-pearl.vercel.app`
+- **URL Endpoint GET**: `https://course-api-pearl.vercel.app/courses`
 - **HTTP Method**: `GET`
-- **Resource**: `posts` (disimulasikan sebagai sumber data course sementara sebelum beralih ke Supabase)
+- **Resource**: `courses`
 - **Status Code**: `200 OK`
 - **Content-Type**: `application/json; charset=utf-8`
-- **Catatan**: JSONPlaceholder bersifat dummy sehingga operasi tulis (`POST`/`PUT`/`DELETE`) disimulasikan dan tidak persisten.
+- **Daftar Operasi yang Didukung**: `GET /courses`, `GET /courses?status=active`, `GET /courses/:id`, `POST /courses`, `PUT /courses/:id`, `PATCH /courses/:id`, `DELETE /courses/:id` (error code: `400`, `404`, `409`).
 
 #### Contoh Response Body
 ```json
 [
   {
-    "userId": 1,
-    "id": 1,
-    "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
-    "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum..."
+    "id": 5,
+    "code": "MOB05",
+    "title": "REST API & Database",
+    "credits": 2,
+    "status": "active",
+    "created_at": "2026-10-21T03:28:09.790592Z"
   }
 ]
 ```
 
-#### Identifikasi Field JSON (Minimal 4 Field)
-| Field JSON | Tipe | Keterangan | Rencana Mapping ke Model `Course` |
-|------------|------|------------|-----------------------------------|
-| `id` | `int` | ID unik item | `id` (nullable `int?`) |
-| `userId` | `int` | ID pemilik/referensi | `credits` (simulasi SKS pada data dummy) |
-| `title` | `String` | Judul item | `title` |
-| `body` | `String` | Deskripsi isi | Fallback / informasi detail tambahan |
-| *(default)* | `String` | Tidak dikirim API dummy | `code` (`MOB01`, ...) & `status` (`'planned'`) |
+#### Identifikasi Field JSON
+| Field JSON | Tipe | Keterangan |
+|------------|------|------------|
+| `id` | `int` | Primary key / ID unik course |
+| `code` | `String` | Kode course unik (contoh: `MOB05`) |
+| `title` | `String` | Nama / judul course |
+| `credits` | `int` | Jumlah SKS |
+| `status` | `String` | Status course (`planned`, `active`, atau `done`) |
+| `created_at` | `String` | Timestamp ISO-8601 waktu pembuatan data |
