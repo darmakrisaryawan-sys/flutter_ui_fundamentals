@@ -279,3 +279,15 @@ Aplikasi **Course Data Manager** (pengembangan dari Course Explorer v2) telah se
 - Update / UPDATE: Berhasil mengubah data course dan ter-refresh di UI.
 - Delete / DELETE: Berhasil menghapus course dengan dialog konfirmasi dan membersihkan favorites.
 - Error & Retry State: Teruji tanpa crash saat nama tabel/koneksi salah.
+
+### Tahap 17: Debugging, Network Failure & Security Check
+
+**Pengujian Kasus Error:**
+- **Kasus A (Path Salah / 404):** Diuji dengan mengubah nama tabel sementara; `ErrorView` tampil informatif dengan tombol Retry tanpa crash.
+- **Kasus B (Offline / Network Failure):** Diuji dalam kondisi tanpa koneksi; aplikasi tidak crash dan menampilkan pesan error.
+- **Kasus D (RLS / Permission `42501`):** Teruji saat role `anon` belum diberi `GRANT`; aplikasi menampilkan pesan error PostgreSQL dengan rapi.
+- **Kasus E (Duplicate Data):** Penambahan `code` duplikat ditolak constraint `unique` di database dan ditampilkan via `SnackBar`.
+
+**Security Checklist:**
+- Tidak ada `service_role` key, password database, atau file `.env` rahasia di dalam repository.
+- Policy RLS permisif hanya digunakan untuk lingkungan praktikum.
