@@ -239,3 +239,9 @@ Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan m
 - Memindahkan seluruh pemanggilan `http.get` dan `jsonDecode` dari `lib/main.dart` ke `CourseApiService`.
 - Mengubah dependency `CourseRepository` dari `CourseService` menjadi `CourseApiService` (`loadCourses()` → `getCourses()`).
 - Menghapus `lib/services/course_service.dart` dengan `git rm` karena sudah digantikan oleh `CourseApiService`.
+
+### Tahap 5: Loading, Success, Empty, dan Error State
+
+- Membuat widget reusable `lib/widgets/error_view.dart` (`ErrorView`) berisi pesan error dan tombol `Coba Lagi` (retry).
+- Memperbarui `AsyncCourseListSection` untuk menangani 4 kondisi async secara eksplisit: `isLoading` (`CircularProgressIndicator`), `error != null` (`ErrorView`), `courses.isEmpty` (`Data course belum tersedia`), dan success (daftar `CourseCard`).
+- `loadCourses()` tetap dipanggil sekali saat `CourseProvider` dibuat di `main.dart` (bukan di dalam `build()`).

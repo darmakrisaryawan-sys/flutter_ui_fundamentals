@@ -4,6 +4,11 @@ import 'package:provider/provider.dart';
 import '../providers/course_provider.dart';
 import '../screens/course_detail_page.dart';
 import 'course_card.dart';
+import 'error_view.dart';
+
+// Mahasiswa : Made Darma Krisaryawan
+// NIM       : 2415051081
+// Pertemuan 7 - Tahap 5 : Loading, Error (ErrorView + Retry), Empty, dan Success state
 
 class AsyncCourseListSection extends StatelessWidget {
   final int? maxItems;
@@ -22,41 +27,39 @@ class AsyncCourseListSection extends StatelessWidget {
     }
 
     if (provider.error != null) {
-      return Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF3F3),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFF2B8B5)),
-        ),
-        child: Column(
-          children: [
-            const Icon(Icons.error_outline, color: Colors.redAccent, size: 32),
-            const SizedBox(height: 8),
-            Text(
-              'Gagal memuat courses:\n${provider.error}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF7F1D1D)),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: () => context.read<CourseProvider>().loadCourses(),
-              icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Coba Lagi'),
-            ),
-          ],
-        ),
+      return ErrorView(
+        message: provider.error!,
+        onRetry: () => context.read<CourseProvider>().loadCourses(),
       );
     }
 
     if (provider.courses.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(
-          child: Text(
-            'Belum ada data course.',
-            style: TextStyle(color: Color(0xFF607D8B)),
-          ),
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFC5D8EC)),
+        ),
+        child: const Column(
+          children: [
+            Icon(Icons.inbox_outlined, size: 40, color: Color(0xFF7B93AC)),
+            SizedBox(height: 10),
+            Text(
+              'Data course belum tersedia',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF143A66),
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              'Tambahkan data course baru atau tekan refresh untuk memuat ulang.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13, color: Color(0xFF607D8B)),
+            ),
+          ],
         ),
       );
     }
