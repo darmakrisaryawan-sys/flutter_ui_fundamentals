@@ -4,13 +4,14 @@ import '../services/auth_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/async_course_list_section.dart';
 import '../widgets/course_summary.dart';
+import '../widgets/role_guard.dart';
 import '../widgets/student_identity_banner.dart';
 import 'course_form_page.dart';
 import 'login_page.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Worksheet 9 - Praktik 3 : Menampilkan Nama, Email, dan Role pengguna aktif
+// Worksheet 9 - Praktik 4 : Authorization pada UI (Course Data Manager)
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -101,23 +102,24 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Course Data Manager'),
-        actions: [
-          IconButton(
-            tooltip: 'Logout',
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-          ),
-        ],
-      ),
-      body: FutureBuilder<UserProfile?>(
-        future: _profileFuture,
-        builder: (context, snapshot) {
-          final profile = snapshot.data;
+    return FutureBuilder<UserProfile?>(
+      future: _profileFuture,
+      builder: (context, snapshot) {
+        final profile = snapshot.data;
+        final userRole = profile?.role ?? 'seeker';
 
-          return ListView(
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('Course Data Manager ($userRole)'),
+            actions: [
+              IconButton(
+                tooltip: 'Logout',
+                icon: const Icon(Icons.logout),
+                onPressed: _logout,
+              ),
+            ],
+          ),
+          body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
               const StudentIdentityBanner(),
@@ -127,41 +129,86 @@ class _HomePageState extends State<HomePage> {
               else
                 _buildUserInfoCard(profile),
               const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEAF7F3),
-                    foregroundColor: const Color(0xFF00796B),
-                    side: const BorderSide(color: Color(0xFFB2DFDB)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const CourseFormPage(),
+
+              // Tombol "Tambah Course" hanya muncul untuk role owner & admin
+              RoleGuard(
+                role: userRole,
+                allowed: const ['owner', 'admin'],
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFFEAF7F3),
+                        foregroundColor: const Color(0xFF00796B),
+                        side: const BorderSide(color: Color(0xFFB2DFDB)),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.add),
-                  label: const Text(
-                    'Tambah Course',
-                    style: TextStyle(fontWeight: FontWeight.w700),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CourseFormPage(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.add),
+                      label: const Text(
+                        'Tambah Course',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+
+              // Menu tambahan khusus role admin
+              if (userRole == 'admin')
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8E1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFFE082)),
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(
+                          Icons.admin_panel_settings,
+                          color: Color(0xFFF57C00),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Mode Admin: Akses penuh manajemen Course Data Manager',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFFE65100),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
               const CourseSummary(showReset: true),
               const SizedBox(height: 14),
               const AsyncCourseListSection(maxItems: 3),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
