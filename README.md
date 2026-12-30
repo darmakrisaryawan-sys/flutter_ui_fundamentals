@@ -120,3 +120,10 @@ Merapikan `lib/` berdasarkan tanggung jawab (*separation of concerns*):
 - Memperbarui `CourseDetailPage` dengan ikon favorit di AppBar, status chip `Favorit / Biasa`, serta tombol toggle favorit.
 - Mengganti tab ketiga navigasi menjadi **`Favorites`** (Home, Courses, Favorites) sesuai mockup worksheet.
 - Perubahan status favorit di `CourseCard`, `CourseDetailPage`, atau `FavoritesPage` langsung sinkron karena bersumber dari satu `CourseProvider`.
+
+### Tahap 14: Mini Project Integrasi — Course Explorer v2
+
+- Mengintegrasikan seluruh fitur menjadi **Course Explorer v2** dengan judul `Course Explorer v2`.
+- Mempertahankan *responsive navigation* menggunakan `LayoutBuilder` (`NavigationBar` untuk layar `< 600px`, `NavigationRail` untuk layar `>= 600px`) dengan tab **Home**, **Courses**, dan **Favorites**.
+- Seluruh alur data berjalan melalui `Provider -> Repository -> Service`, UI menangani kondisi loading/error/success, dan identitas `2415051081 • Made Darma Krisaryawan` tampil jelas di setiap halaman.
+- Memperbarui `test/widget_test.dart` agar sesuai dengan arsitektur `ChangeNotifierProvider`.

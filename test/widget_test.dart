@@ -1,13 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
+import 'package:flutter_ui_fundamentals/providers/course_provider.dart';
+import 'package:flutter_ui_fundamentals/repositories/course_repository.dart';
+import 'package:flutter_ui_fundamentals/services/course_service.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  testWidgets('Course Explorer menampilkan halaman utama', (
+  testWidgets('Course Explorer v2 menampilkan halaman utama dan identitas', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const CourseExplorerApp());
+    final provider = CourseProvider(CourseRepository(CourseService()));
 
-    expect(find.text('Course Explorer'), findsOneWidget);
-    expect(find.text('Jelajahi Courses'), findsOneWidget);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: provider,
+        child: const CourseExplorerApp(),
+      ),
+    );
+
+    expect(find.text('Course Explorer v2'), findsOneWidget);
+    expect(find.text('$studentId • $studentName'), findsOneWidget);
   });
 }

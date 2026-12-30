@@ -12,7 +12,7 @@ export 'constants.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Tahap 12  : Refactor struktur folder (models, services, repositories, providers, screens, widgets)
+// Tahap 14  : Integrasi Course Explorer v2 (Provider + Architecture + Responsive Navigation)
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,7 +37,7 @@ class CourseExplorerApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Course Explorer',
+      title: 'Course Explorer v2',
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -81,36 +81,81 @@ class _MainNavigationPageState extends State<MainNavigationPage> {
       FavoritesPage(),
     ];
 
-    return Scaffold(
-      body: pages[currentIndex],
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Color(0xFFD6E4F0))),
-        ),
-        child: NavigationBar(
-          backgroundColor: const Color(0xFFEAF2FA),
-          indicatorColor: const Color(0xFF1565C0).withValues(alpha: 0.14),
-          selectedIndex: currentIndex,
-          onDestinationSelected: (index) => setState(() => currentIndex = index),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home, color: Color(0xFF1565C0)),
-              label: 'Home',
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= 600;
+
+        if (isWide) {
+          return Scaffold(
+            body: Row(
+              children: [
+                NavigationRail(
+                  backgroundColor: const Color(0xFFEAF2FA),
+                  indicatorColor: const Color(0xFF1565C0).withValues(alpha: 0.14),
+                  selectedIndex: currentIndex,
+                  onDestinationSelected: (index) =>
+                      setState(() => currentIndex = index),
+                  labelType: NavigationRailLabelType.all,
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home, color: Color(0xFF1565C0)),
+                      label: Text('Home'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.menu_book_outlined),
+                      selectedIcon:
+                          Icon(Icons.menu_book, color: Color(0xFF1565C0)),
+                      label: Text('Courses'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.favorite_outline),
+                      selectedIcon:
+                          Icon(Icons.favorite, color: Color(0xFF1565C0)),
+                      label: Text('Favorites'),
+                    ),
+                  ],
+                ),
+                const VerticalDivider(width: 1, color: Color(0xFFD6E4F0)),
+                Expanded(child: pages[currentIndex]),
+              ],
             ),
-            NavigationDestination(
-              icon: Icon(Icons.menu_book_outlined),
-              selectedIcon: Icon(Icons.menu_book, color: Color(0xFF1565C0)),
-              label: 'Courses',
+          );
+        }
+
+        return Scaffold(
+          body: pages[currentIndex],
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: Color(0xFFD6E4F0))),
             ),
-            NavigationDestination(
-              icon: Icon(Icons.favorite_outline),
-              selectedIcon: Icon(Icons.favorite, color: Color(0xFF1565C0)),
-              label: 'Favorites',
+            child: NavigationBar(
+              backgroundColor: const Color(0xFFEAF2FA),
+              indicatorColor: const Color(0xFF1565C0).withValues(alpha: 0.14),
+              selectedIndex: currentIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => currentIndex = index),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home, color: Color(0xFF1565C0)),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.menu_book_outlined),
+                  selectedIcon: Icon(Icons.menu_book, color: Color(0xFF1565C0)),
+                  label: 'Courses',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.favorite_outline),
+                  selectedIcon: Icon(Icons.favorite, color: Color(0xFF1565C0)),
+                  label: 'Favorites',
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
