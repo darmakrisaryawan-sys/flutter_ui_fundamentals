@@ -10,7 +10,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final provider = CourseProvider(
-      CourseRepository(CourseApiService(apiBaseUrl)),
+      CourseRepository(CourseApiService('https://course-api-pearl.vercel.app')),
     );
 
     await tester.pumpWidget(

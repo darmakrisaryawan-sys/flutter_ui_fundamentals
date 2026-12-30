@@ -8,16 +8,14 @@ import 'repositories/course_repository.dart';
 import 'screens/courses_page.dart';
 import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
-import 'services/course_api_service.dart';
 import 'services/course_data_source.dart';
+import 'services/course_supabase_service.dart';
 
 export 'constants.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 10 : Inisialisasi Supabase Client
-
-const String apiBaseUrl = 'https://course-api-pearl.vercel.app';
+// Pertemuan 7 - Tahap 12 : Data source aktif beralih ke Supabase
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,8 +25,8 @@ Future<void> main() async {
     anonKey: supabaseAnonKey,
   );
 
-  // Tahap 10 masih memakai REST API dulu sampai tabel & SELECT siap di Tahap 12
-  final CourseDataSource dataSource = CourseApiService(apiBaseUrl);
+  // Cukup ganti baris ini untuk beralih antara REST API dan Supabase
+  final CourseDataSource dataSource = CourseSupabaseService();
   final repository = CourseRepository(dataSource);
 
   runApp(
@@ -38,6 +36,7 @@ Future<void> main() async {
     ),
   );
 }
+
 
 class CourseExplorerApp extends StatelessWidget {
   const CourseExplorerApp({super.key});

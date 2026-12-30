@@ -5,5 +5,5 @@
 // PENTING: Gunakan hanya Project URL dan anon / publishable key.
 // JANGAN PERNAH menaruh service_role key di aplikasi Flutter!
 
-const String supabaseUrl = 'https://bmyqjbsmlotuyhyzyzhe.supabase.co/rest/v1/';
+const String supabaseUrl = 'https://bmyqjbsmlotuyhyzyzhe.supabase.co';
 const String supabaseAnonKey = 'sb_publishable_a9OgcDJktQESPi4r2-fp1Q_ylE6sk1v';
