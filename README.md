@@ -71,3 +71,10 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 
 - Menambahkan dependency `provider: ^6.1.2` pada `pubspec.yaml` dan menjalankan `flutter pub get`.
 - Membungkus root widget `CourseExplorerApp` di `lib/main.dart` menggunakan `ChangeNotifierProvider(create: (_) => CourseProvider(), child: const CourseExplorerApp())` agar `CourseProvider` dapat diakses oleh seluruh screen di bawahnya.
+
+### Tahap 7: `context.watch()`, `context.read()`, dan `Consumer`
+
+- **`context.watch<CourseProvider>()`**: digunakan pada `CourseSummary` untuk menampilkan `favoriteCount` secara reaktif.
+- **`context.read<CourseProvider>()`**: digunakan di callback `onPressed` tombol favorit (`toggleFavorite`) dan tombol `Reset` (`clearFavorites`).
+- **`Consumer<CourseProvider>`**: membungkus ikon favorit di `CourseCard` agar area rebuild terbatas hanya pada ikon tombol tersebut.
+- Prop drilling `favoriteIds` dan callback di `MainNavigationPage`, `HomeScreen`, `CoursesScreen`, dan `ProfileScreen` kini berhasil dihilangkan.

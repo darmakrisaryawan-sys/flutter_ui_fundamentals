@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 // Tahap 5   : ChangeNotifier dan notifyListeners()
 
 class CourseProvider extends ChangeNotifier {
-  final Set<String> favorites = {};
+  final Set<String> favorites = {'MOB01', 'MOB03'};
 
   bool isFavorite(String id) => favorites.contains(id);
 
