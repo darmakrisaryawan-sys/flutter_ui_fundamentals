@@ -162,3 +162,9 @@ Arah dependency pada aplikasi ini sudah mengikuti pola satu arah:
 - Pemanggilan `rootBundle` / `jsonDecode` di `lib/screens/` dan `lib/widgets/`: **Tidak ditemukan (Bersih)**
 - Kode UI / `Widget` / `material.dart` di `lib/services/course_service.dart`: **Tidak ditemukan (Bersih)**
 - Penyimpanan `BuildContext` / `Widget` di `lib/providers/course_provider.dart`: **Tidak ditemukan (Bersih)**
+
+### Tahap 17: Final Git, Log, dan Pengumpulan
+
+- Seluruh tahapan Worksheet Pertemuan 6 (Tahap 0–17) telah selesai diimplementasikan, di-commit per tahap, dan di-push ke remote GitHub.
+- Working tree bersih, tidak mengandung secret, token, keystore, atau file build.
+- Aplikasi akhir: **Course Explorer v2** dengan identitas **Made Darma Krisaryawan (`2415051081`)**.
