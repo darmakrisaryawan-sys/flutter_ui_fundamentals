@@ -78,3 +78,9 @@ Contoh implementasi **Local State** dengan `setState()` terdapat pada `CourseCar
 - **`context.read<CourseProvider>()`**: digunakan di callback `onPressed` tombol favorit (`toggleFavorite`) dan tombol `Reset` (`clearFavorites`).
 - **`Consumer<CourseProvider>`**: membungkus ikon favorit di `CourseCard` agar area rebuild terbatas hanya pada ikon tombol tersebut.
 - Prop drilling `favoriteIds` dan callback di `MainNavigationPage`, `HomeScreen`, `CoursesScreen`, dan `ProfileScreen` kini berhasil dihilangkan.
+
+### Tahap 8: Model `Course` dan Parsing JSON
+
+- Membuat file `lib/models/course.dart` berisi model `Course` dengan field `code`, `title`, `credits`, dan `status`.
+- Menambahkan factory constructor `Course.fromJson(Map<String, dynamic> json)` serta method `toJson()`.
+- Mengubah data `courseList` di `lib/main.dart` agar diparsing menjadi object `Course` menggunakan `Course.fromJson(...)` dan menampilkannya di `CourseCard`.

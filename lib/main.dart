@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'course_provider.dart';
+import 'models/course.dart';
 
 const String studentName = 'Made Darma Krisaryawan';
 const String studentId = '2415051081';
@@ -63,65 +64,38 @@ class CourseExplorerApp extends StatelessWidget {
   }
 }
 
-class Course {
-  final String id;
-  final String title;
-  final String category;
-  final String status;
-  final String description;
-  final IconData icon;
-
-  const Course({
-    required this.id,
-    required this.title,
-    required this.category,
-    required this.status,
-    required this.description,
-    required this.icon,
-  });
-}
-
-const List<Course> courseList = [
-  Course(
-    id: 'MOB01',
-    title: 'Git & GitHub',
-    category: 'Version Control',
-    status: 'done',
-    description: 'Mempelajari version control, branching, commit, dan kolaborasi repository GitHub.',
-    icon: Icons.merge_type,
-  ),
-  Course(
-    id: 'MOB02',
-    title: 'Dart Fundamentals',
-    category: 'Programming',
-    status: 'done',
-    description: 'Mempelajari variabel, fungsi, class, collection, dan dasar pemrograman Dart.',
-    icon: Icons.code,
-  ),
-  Course(
-    id: 'MOB03',
-    title: 'Flutter UI Fundamentals',
-    category: 'Mobile Development',
-    status: 'active',
-    description: 'Mempelajari widget Flutter, layout responsif, navigasi, dan interaksi pengguna.',
-    icon: Icons.phone_android,
-  ),
-  Course(
-    id: 'MOB04',
-    title: 'Navigation',
-    category: 'Mobile Development',
-    status: 'planned',
-    description: 'Mempelajari perpindahan halaman, passing data antar screen, dan navigasi adaptif.',
-    icon: Icons.alt_route,
-  ),
-  Course(
-    id: 'MOB05',
-    title: 'State Management',
-    category: 'Architecture',
-    status: 'planned',
-    description: 'Mempelajari local state, shared state, Provider, dan arsitektur aplikasi Flutter.',
-    icon: Icons.layers_outlined,
-  ),
+// Tahap 8: Contoh parsing data JSON menjadi object Course menggunakan Course.fromJson().
+final List<Course> courseList = [
+  Course.fromJson({
+    'code': 'MOB01',
+    'title': 'Git & GitHub',
+    'credits': 2,
+    'status': 'done',
+  }),
+  Course.fromJson({
+    'code': 'MOB02',
+    'title': 'Dart Fundamentals',
+    'credits': 2,
+    'status': 'done',
+  }),
+  Course.fromJson({
+    'code': 'MOB03',
+    'title': 'Flutter UI Fundamentals',
+    'credits': 3,
+    'status': 'active',
+  }),
+  Course.fromJson({
+    'code': 'MOB04',
+    'title': 'Navigation',
+    'credits': 2,
+    'status': 'planned',
+  }),
+  Course.fromJson({
+    'code': 'MOB05',
+    'title': 'State Management',
+    'credits': 3,
+    'status': 'planned',
+  }),
 ];
 
 class MainNavigationPage extends StatefulWidget {
@@ -408,7 +382,7 @@ class _CourseCardState extends State<CourseCard> {
                   // Consumer<CourseProvider>: membatasi area rebuild hanya pada ikon favorit.
                   Consumer<CourseProvider>(
                     builder: (context, provider, child) {
-                      final isFav = provider.isFavorite(widget.course.id);
+                      final isFav = provider.isFavorite(widget.course.code);
                       return IconButton(
                         tooltip: isFav
                             ? 'Hapus dari favorit'
@@ -417,7 +391,7 @@ class _CourseCardState extends State<CourseCard> {
                         onPressed: () {
                           context
                               .read<CourseProvider>()
-                              .toggleFavorite(widget.course.id);
+                              .toggleFavorite(widget.course.code);
                         },
                         icon: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
@@ -433,18 +407,10 @@ class _CourseCardState extends State<CourseCard> {
               if (_isExpanded) ...[
                 const Divider(height: 16, color: Color(0xFFE3ECF5)),
                 Text(
-                  widget.course.description,
+                  'Kode: ${widget.course.code} • ${widget.course.credits} SKS • Status: ${widget.course.status}',
                   style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFF3E5670),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Kode: ${widget.course.id} • Kategori: ${widget.course.category}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF607D8B),
+                    fontSize: 12,
+                    color: Color(0xFF4A6583),
                   ),
                 ),
               ],
