@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'app_keys.dart';
 import 'config/supabase_config.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
@@ -9,6 +10,7 @@ import 'screens/courses_page.dart';
 import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
 import 'screens/login_page.dart';
+import 'services/auth_service.dart';
 import 'services/course_data_source.dart';
 import 'services/course_supabase_service.dart';
 
@@ -25,6 +27,17 @@ Future<void> main() async {
     url: supabaseUrl,
     anonKey: supabaseAnonKey,
   );
+
+  // Dengarkan perubahan auth state (mis. session berakhir / logout dari tempat lain)
+  Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    debugPrint('Auth event: ${data.event}');
+    if (data.event == AuthChangeEvent.signedOut) {
+      navigatorKey.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+        (route) => false,
+      );
+    }
+  });
 
   // Cukup ganti baris ini untuk beralih antara REST API dan Supabase
   final CourseDataSource dataSource = CourseSupabaseService();
@@ -49,6 +62,8 @@ class CourseExplorerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Course Explorer v2',
+      navigatorKey: navigatorKey,
+      scaffoldMessengerKey: messengerKey,
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
@@ -69,7 +84,10 @@ class CourseExplorerApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const LoginPage(),
+      // Check Session: jika sudah login -> MainNavigationPage, jika belum -> LoginPage
+      home: AuthService.instance.isLoggedIn
+          ? const MainNavigationPage()
+          : const LoginPage(),
     );
   }
 }

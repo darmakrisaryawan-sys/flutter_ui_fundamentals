@@ -314,3 +314,10 @@ Aplikasi **Course Data Manager** (pengembangan dari Course Explorer v2) telah se
 - Menambahkan `lib/screens/register_page.dart` (`RegisterPage`) dengan input email, password, konfirmasi password, dan validasi.
 - Menambahkan `lib/screens/login_page.dart` (`LoginPage`) dengan input email, password, navigasi ke Register, dan redirect ke `MainNavigationPage` setelah login berhasil.
 - Mengarahkan `home` pada `lib/main.dart` ke `LoginPage`.
+
+### Praktik 2: Logout dan Session
+
+- Menambahkan `lib/app_keys.dart` (`navigatorKey` dan `messengerKey`) untuk navigasi/SnackBar global.
+- Menambahkan pengecekan session saat aplikasi dimulai (`AuthService.instance.isLoggedIn`): otomatis masuk ke `MainNavigationPage` jika session aktif, atau `LoginPage` jika belum login.
+- Menambahkan listener `onAuthStateChange` di `main.dart` untuk redirect otomatis saat `AuthChangeEvent.signedOut`.
+- Menambahkan tombol **Logout** (`Icons.logout`) pada AppBar `HomePage`.
