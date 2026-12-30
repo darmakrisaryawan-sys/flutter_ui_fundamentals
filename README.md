@@ -1,3 +1,12 @@
+# Course Data Manager (`flutter_ui_fundamentals`)
+
+- **Nama:** Made Darma Krisaryawan
+- **NIM:** 2415051081
+- **Kelas:** PTI 5B
+- **Program Studi:** Pendidikan Teknik Informatika, Undiksha
+
+Aplikasi manajemen data mata kuliah berbasis **Flutter** dengan **Provider**, **Repository Pattern**, serta integrasi **REST API** dan **Supabase (PostgreSQL)**.
+
 # flutter_ui_fundamentals
 
 A new Flutter project.
