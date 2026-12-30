@@ -182,3 +182,35 @@ Arah dependency pada aplikasi ini sudah mengikuti pola satu arah:
 - Menggunakan project **Course Explorer v2** dari Pertemuan 6 sebagai basis **Course Data Manager**.
 - Menambahkan dependency `http` (`flutter pub add http`) dan menjalankan `flutter pub get`.
 - Struktur layer Pertemuan 6 (`models/`, `services/`, `repositories/`, `providers/`, `screens/`, `widgets/`) dan identitas mahasiswa tetap terjaga.
+
+### Tahap 1: Membaca REST Endpoint dan JSON
+
+Pengujian endpoint dummy REST API (JSONPlaceholder) dilakukan menggunakan `curl`:
+
+- **URL Endpoint**: `https://jsonplaceholder.typicode.com/posts` (contoh uji: `https://jsonplaceholder.typicode.com/posts?_limit=2`)
+- **HTTP Method**: `GET`
+- **Resource**: `posts` (disimulasikan sebagai sumber data course sementara sebelum beralih ke Supabase)
+- **Status Code**: `200 OK`
+- **Content-Type**: `application/json; charset=utf-8`
+- **Catatan**: JSONPlaceholder bersifat dummy sehingga operasi tulis (`POST`/`PUT`/`DELETE`) disimulasikan dan tidak persisten.
+
+#### Contoh Response Body
+```json
+[
+  {
+    "userId": 1,
+    "id": 1,
+    "title": "sunt aut facere repellat provident occaecati excepturi optio reprehenderit",
+    "body": "quia et suscipit\nsuscipit recusandae consequuntur expedita et cum..."
+  }
+]
+```
+
+#### Identifikasi Field JSON (Minimal 4 Field)
+| Field JSON | Tipe | Keterangan | Rencana Mapping ke Model `Course` |
+|------------|------|------------|-----------------------------------|
+| `id` | `int` | ID unik item | `id` (nullable `int?`) |
+| `userId` | `int` | ID pemilik/referensi | `credits` (simulasi SKS pada data dummy) |
+| `title` | `String` | Judul item | `title` |
+| `body` | `String` | Deskripsi isi | Fallback / informasi detail tambahan |
+| *(default)* | `String` | Tidak dikirim API dummy | `code` (`MOB01`, ...) & `status` (`'planned'`) |
