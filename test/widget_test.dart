@@ -20,7 +20,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Course Explorer v2'), findsOneWidget);
+    expect(find.text('Course Data Manager'), findsOneWidget);
     expect(find.text('$studentId • $studentName'), findsOneWidget);
   });
 }

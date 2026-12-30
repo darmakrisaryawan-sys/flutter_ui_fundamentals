@@ -5,7 +5,7 @@ import '../repositories/course_repository.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Tahap 12  : Dipindahkan ke lib/providers/course_provider.dart
+// Pertemuan 7 - Tahap 7 : State Management (CourseProvider)
 
 class CourseProvider extends ChangeNotifier {
   final CourseRepository repository;
@@ -13,10 +13,37 @@ class CourseProvider extends ChangeNotifier {
   CourseProvider(this.repository);
 
   List<Course> courses = [];
+  final Set<String> _favoriteCodes = {};
   bool isLoading = false;
+  bool isSaving = false;
   String? error;
 
-  final Set<String> favorites = {'MOB01', 'MOB03'};
+  Set<String> get favoriteCodes => _favoriteCodes;
+
+  // <-- TAMBAHKAN INI
+  int get favoriteCount => _favoriteCodes.length;
+
+  List<Course> get favoriteCourses =>
+      courses.where((c) => _favoriteCodes.contains(c.code)).toList();
+
+  bool isFavorite(String code) => _favoriteCodes.contains(code);
+
+  void toggleFavorite(String code) {
+    if (_favoriteCodes.contains(code)) {
+      _favoriteCodes.remove(code);
+    } else {
+      _favoriteCodes.add(code);
+    }
+    notifyListeners();
+  }
+
+  // <-- TAMBAHKAN INI
+  void clearFavorites() {
+    _favoriteCodes.clear();
+    notifyListeners();
+  }
+
+  void resetFavorites() => clearFavorites();
 
   Future<void> loadCourses() async {
     isLoading = true;
@@ -33,24 +60,39 @@ class CourseProvider extends ChangeNotifier {
     }
   }
 
-  List<Course> get favoriteCourses =>
-      courses.where((course) => favorites.contains(course.code)).toList();
-
-  bool isFavorite(String code) => favorites.contains(code);
-
-  int get favoriteCount => favorites.length;
-
-  void toggleFavorite(String code) {
-    if (favorites.contains(code)) {
-      favorites.remove(code);
-    } else {
-      favorites.add(code);
-    }
+  Future<bool> createCourse(Course course) async {
+    isSaving = true;
+    error = null;
     notifyListeners();
+
+    try {
+      await repository.createCourse(course);
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = e.toString();
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 
-  void clearFavorites() {
-    favorites.clear();
+  Future<bool> updateCourse(int id, Course course) async {
+    isSaving = true;
+    error = null;
     notifyListeners();
+
+    try {
+      await repository.updateCourse(id, course);
+      await loadCourses();
+      return true;
+    } catch (e) {
+      error = e.toString();
+      return false;
+    } finally {
+      isSaving = false;
+      notifyListeners();
+    }
   }
 }

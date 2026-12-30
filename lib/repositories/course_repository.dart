@@ -3,14 +3,18 @@ import '../services/course_api_service.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 4 : Repository menggunakan CourseApiService
+// Pertemuan 7 - Tahap 7 : Repository Layer
 
 class CourseRepository {
-  final CourseApiService service;
+  final CourseApiService apiService;
 
-  CourseRepository(this.service);
+  CourseRepository(this.apiService);
 
-  Future<List<Course>> getCourses() {
-    return service.getCourses();
-  }
+  Future<List<Course>> getCourses() => apiService.getCourses();
+
+  Future<Course> createCourse(Course course) =>
+      apiService.createCourse(course);
+
+  Future<void> updateCourse(int id, Course course) =>
+      apiService.updateCourse(id, course);
 }

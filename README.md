@@ -245,3 +245,10 @@ Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan m
 - Membuat widget reusable `lib/widgets/error_view.dart` (`ErrorView`) berisi pesan error dan tombol `Coba Lagi` (retry).
 - Memperbarui `AsyncCourseListSection` untuk menangani 4 kondisi async secara eksplisit: `isLoading` (`CircularProgressIndicator`), `error != null` (`ErrorView`), `courses.isEmpty` (`Data course belum tersedia`), dan success (daftar `CourseCard`).
 - `loadCourses()` tetap dipanggil sekali saat `CourseProvider` dibuat di `main.dart` (bukan di dalam `build()`).
+
+### Tahap 6: HTTP POST — Membuat Resource Baru
+
+- Menambahkan method `createCourse(Course course)` pada `CourseApiService`, `CourseRepository`, dan `CourseProvider` (setelah berhasil langsung memanggil `loadCourses()`).
+- Membuat form `lib/screens/course_form_page.dart` untuk input `code`, `title`, `credits`, dan `status` (`planned`/`active`/`done`) lengkap dengan validasi.
+- Menonaktifkan tombol **Simpan Course** saat `_isSaving == true` untuk mencegah submit ganda, menampilkan `SnackBar`, dan memeriksa `if (!mounted) return;` setelah `await`.
+- Menambahkan tombol **`+ Tambah Course`** pada `HomePage` dan `CoursesPage` sesuai mockup worksheet (**Course Data Manager**).
