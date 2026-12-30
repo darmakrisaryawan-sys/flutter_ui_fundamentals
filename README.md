@@ -127,3 +127,16 @@ Merapikan `lib/` berdasarkan tanggung jawab (*separation of concerns*):
 - Mempertahankan *responsive navigation* menggunakan `LayoutBuilder` (`NavigationBar` untuk layar `< 600px`, `NavigationRail` untuk layar `>= 600px`) dengan tab **Home**, **Courses**, dan **Favorites**.
 - Seluruh alur data berjalan melalui `Provider -> Repository -> Service`, UI menangani kondisi loading/error/success, dan identitas `2415051081 • Made Darma Krisaryawan` tampil jelas di setiap halaman.
 - Memperbarui `test/widget_test.dart` agar sesuai dengan arsitektur `ChangeNotifierProvider`.
+
+### Tahap 15: Debugging State Management
+
+Hasil simulasi dan pengecekan 4 kasus umum pada `ChangeNotifier` / `Provider`:
+
+| Kasus | Skenario | Gejala / Efek | Penyebab & Perbaikan |
+|-------|----------|---------------|----------------------|
+| **A** | Menghapus `notifyListeners()` sementara di `toggleFavorite()` | Data `favorites` berubah di memori, tetapi angka `Favorites` dan ikon hati di UI tidak ikut berubah. | Listener tidak diberi notifikasi. **Perbaikan:** pastikan `notifyListeners()` selalu dipanggil setelah mutasi state. |
+| **B** | Memanggil `context.watch<CourseProvider>()` dari `BuildContext` di atas `ChangeNotifierProvider` | Muncul runtime error `ProviderNotFoundException: Could not find the correct Provider<CourseProvider>`. | `BuildContext` belum berada di bawah `ChangeNotifierProvider`. **Perbaikan:** tempatkan `ChangeNotifierProvider` di ancestor yang lebih tinggi (root `runApp()`) atau gunakan widget child/`Builder`. |
+| **C** | Sengaja memicu error di `CourseService.loadCourses()` (mis. path asset salah / `throw Exception`) | UI tidak crash; tampil kotak pesan error **`Gagal memuat courses: ...`** beserta tombol **`Coba Lagi`**. | `CourseProvider.loadCourses()` menangkap exception pada blok `catch (e)` dan mengisi field `error`, lalu memanggil `notifyListeners()` di `finally`. **Perbaikan:** kembalikan path asset ke `'assets/data/student_data.json'`. |
+| **D** | Memanggil `setState()` pada `StatefulWidget` lokal setelah operasi `await` async | Jika widget keburu di-dispose saat async selesai, muncul error `setState() called after dispose()`. | Lifecycle widget sudah berakhir. **Perbaikan:** selalu cek `if (!mounted) return;` sebelum memanggil `setState()`. |
+
+Seluruh kode saat ini telah dipastikan berada pada kondisi normal dan berjalan dengan baik.
