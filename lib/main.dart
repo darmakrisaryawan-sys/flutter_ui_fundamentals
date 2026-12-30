@@ -1,54 +1,26 @@
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
-import 'models/course.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/courses_page.dart';
 import 'screens/favorites_page.dart';
 import 'screens/home_page.dart';
-import 'services/course_service.dart';
+import 'services/course_api_service.dart';
 
 export 'constants.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Pertemuan 7 - Tahap 2 : HTTP GET dari Flutter (sementara sebelum dipindah ke service di Tahap 4)
+// Pertemuan 7 - Tahap 4 : Seluruh HTTP GET telah dipindah ke CourseApiService
 
 const String apiBaseUrl = 'https://course-api-pearl.vercel.app';
-const String apiUrl = '$apiBaseUrl/courses';
-
-Future<List<Course>> fetchCourses() async {
-  final response = await http.get(Uri.parse(apiUrl));
-
-  if (response.statusCode == 200) {
-    final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
-    return data
-        .map((e) => Course.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
-
-  throw Exception('HTTP ${response.statusCode}: ${response.body}');
-}
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Uji sementara HTTP GET + parsing ke model Course
-  fetchCourses().then((courses) {
-    debugPrint('GET $apiUrl berhasil: ${courses.length} courses');
-    for (final c in courses.take(3)) {
-      debugPrint(' - ${c.code} | ${c.title} (${c.credits} SKS) [${c.status}]');
-    }
-  }).catchError((Object error) {
-    debugPrint('GET $apiUrl gagal: $error');
-  });
-
-  final courseService = CourseService();
-  final courseRepository = CourseRepository(courseService);
+  final courseApiService = CourseApiService(apiBaseUrl);
+  final courseRepository = CourseRepository(courseApiService);
 
   runApp(
     ChangeNotifierProvider(

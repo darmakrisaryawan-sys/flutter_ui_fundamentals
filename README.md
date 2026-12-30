@@ -232,3 +232,10 @@ Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan m
 - Menyesuaikan `Course.fromJson()` agar aman jika `status` bernilai null (`?? 'planned'`).
 - Memperbarui `fetchCourses()` di `lib/main.dart` agar mengonversi response JSON menjadi `List<Course>`.
 - Menampilkan `code`, `credits`, `title`, dan `status` pada `CourseCard`.
+
+### Tahap 4: Memindahkan HTTP ke Service Layer
+
+- Membuat `lib/services/course_api_service.dart` berisi class `CourseApiService(baseUrl)` dengan method `Future<List<Course>> getCourses()`.
+- Memindahkan seluruh pemanggilan `http.get` dan `jsonDecode` dari `lib/main.dart` ke `CourseApiService`.
+- Mengubah dependency `CourseRepository` dari `CourseService` menjadi `CourseApiService` (`loadCourses()` → `getCourses()`).
+- Menghapus `lib/services/course_service.dart` dengan `git rm` karena sudah digantikan oleh `CourseApiService`.

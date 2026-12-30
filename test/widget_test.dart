@@ -2,14 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_ui_fundamentals/main.dart';
 import 'package:flutter_ui_fundamentals/providers/course_provider.dart';
 import 'package:flutter_ui_fundamentals/repositories/course_repository.dart';
-import 'package:flutter_ui_fundamentals/services/course_service.dart';
+import 'package:flutter_ui_fundamentals/services/course_api_service.dart';
 import 'package:provider/provider.dart';
 
 void main() {
   testWidgets('Course Explorer v2 menampilkan halaman utama dan identitas', (
     WidgetTester tester,
   ) async {
-    final provider = CourseProvider(CourseRepository(CourseService()));
+    final provider = CourseProvider(
+      CourseRepository(CourseApiService(apiBaseUrl)),
+    );
 
     await tester.pumpWidget(
       ChangeNotifierProvider.value(
