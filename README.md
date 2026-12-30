@@ -140,3 +140,25 @@ Hasil simulasi dan pengecekan 4 kasus umum pada `ChangeNotifier` / `Provider`:
 | **D** | Memanggil `setState()` pada `StatefulWidget` lokal setelah operasi `await` async | Jika widget keburu di-dispose saat async selesai, muncul error `setState() called after dispose()`. | Lifecycle widget sudah berakhir. **Perbaikan:** selalu cek `if (!mounted) return;` sebelum memanggil `setState()`. |
 
 Seluruh kode saat ini telah dipastikan berada pada kondisi normal dan berjalan dengan baik.
+
+### Tahap 16: Audit Architecture dan Dependency Direction
+
+Arah dependency pada aplikasi ini sudah mengikuti pola satu arah:
+`Screen / Widget -> Provider -> Repository -> Service -> JSON Asset`
+
+#### Tanggung Jawab Setiap Folder di `lib/`
+| Folder / File | Tanggung Jawab |
+|---------------|----------------|
+| `lib/main.dart` | Entry point aplikasi, tema, dependency injection (`Service -> Repository -> Provider`), dan navigasi responsif. |
+| `lib/constants.dart` | Menyimpan konstanta identitas mahasiswa (`studentName`, `studentId`). |
+| `lib/models/` | Representasi data terstruktur (`Course`) dan parsing JSON (`fromJson`/`toJson`). |
+| `lib/services/` | Akses teknis ke sumber data eksternal/lokal (`rootBundle`, `jsonDecode`). |
+| `lib/repositories/` | Abstraksi data yang menjadi jembatan antara `Provider` dan `Service`. |
+| `lib/providers/` | State management (`ChangeNotifier`) untuk `courses`, `isLoading`, `error`, dan `favorites`. |
+| `lib/screens/` | Halaman utama aplikasi (`HomePage`, `CoursesPage`, `CourseDetailPage`, `FavoritesPage`, `ProfilePage`). |
+| `lib/widgets/` | Komponen UI reusable (`CourseCard`, `CourseSummary`, `StudentIdentityBanner`, `AsyncCourseListSection`). |
+
+#### Hasil Audit
+- Pemanggilan `rootBundle` / `jsonDecode` di `lib/screens/` dan `lib/widgets/`: **Tidak ditemukan (Bersih)**
+- Kode UI / `Widget` / `material.dart` di `lib/services/course_service.dart`: **Tidak ditemukan (Bersih)**
+- Penyimpanan `BuildContext` / `Widget` di `lib/providers/course_provider.dart`: **Tidak ditemukan (Bersih)**
