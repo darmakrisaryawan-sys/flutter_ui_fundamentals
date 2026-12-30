@@ -225,3 +225,10 @@ Pengujian endpoint REST API praktikum (**Course API - Pertemuan 7**) dilakukan m
 - Menambahkan function asynchronous sementara `fetchCourses()` menggunakan `http.get(Uri.parse(apiUrl))` yang memeriksa `statusCode == 200` dan mem-parsing `jsonDecode(response.body) as List<dynamic>`.
 - Jumlah item ditampilkan melalui `debugPrint` saat aplikasi dimulai.
 - Pengujian endpoint salah (`/coursez`) mengembalikan status `404` dan memicu `Exception('HTTP 404: ...')`; setelah uji selesai, endpoint dikembalikan ke `/courses`.
+
+### Tahap 3: Model Dart (`Course.fromJson()` dan `toJson()`)
+
+- Memperbarui `lib/models/course.dart` dengan field `id` (`int?` nullable), `code`, `title`, `credits`, dan `status` (default `'planned'`).
+- Menyesuaikan `Course.fromJson()` agar aman jika `status` bernilai null (`?? 'planned'`).
+- Memperbarui `fetchCourses()` di `lib/main.dart` agar mengonversi response JSON menjadi `List<Course>`.
+- Menampilkan `code`, `credits`, `title`, dan `status` pada `CourseCard`.

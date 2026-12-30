@@ -1,9 +1,10 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
+import 'models/course.dart';
 import 'providers/course_provider.dart';
 import 'repositories/course_repository.dart';
 import 'screens/courses_page.dart';
@@ -20,11 +21,14 @@ export 'constants.dart';
 const String apiBaseUrl = 'https://course-api-pearl.vercel.app';
 const String apiUrl = '$apiBaseUrl/courses';
 
-Future<List<dynamic>> fetchCourses() async {
+Future<List<Course>> fetchCourses() async {
   final response = await http.get(Uri.parse(apiUrl));
 
   if (response.statusCode == 200) {
-    return jsonDecode(response.body) as List<dynamic>;
+    final List<dynamic> data = jsonDecode(response.body) as List<dynamic>;
+    return data
+        .map((e) => Course.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   throw Exception('HTTP ${response.statusCode}: ${response.body}');
@@ -33,9 +37,12 @@ Future<List<dynamic>> fetchCourses() async {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Uji sementara HTTP GET dari Flutter
-  fetchCourses().then((items) {
-    debugPrint('GET $apiUrl berhasil: ${items.length} courses');
+  // Uji sementara HTTP GET + parsing ke model Course
+  fetchCourses().then((courses) {
+    debugPrint('GET $apiUrl berhasil: ${courses.length} courses');
+    for (final c in courses.take(3)) {
+      debugPrint(' - ${c.code} | ${c.title} (${c.credits} SKS) [${c.status}]');
+    }
   }).catchError((Object error) {
     debugPrint('GET $apiUrl gagal: $error');
   });

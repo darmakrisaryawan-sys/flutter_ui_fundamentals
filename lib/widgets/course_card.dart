@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/course.dart';
@@ -54,13 +54,25 @@ class CourseCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      course.status,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _statusColor(course.status),
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          '${course.code} • ${course.credits} SKS',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF4A6583),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          course.status,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: _statusColor(course.status),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

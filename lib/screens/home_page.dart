@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widgets/async_course_list_section.dart';
 import '../widgets/course_summary.dart';
