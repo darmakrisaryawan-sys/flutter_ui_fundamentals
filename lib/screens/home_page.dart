@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../services/notification_service.dart';
 import '../services/profile_service.dart';
 import '../widgets/async_course_list_section.dart';
 import '../widgets/course_summary.dart';
@@ -11,7 +12,7 @@ import 'login_page.dart';
 
 // Mahasiswa : Made Darma Krisaryawan
 // NIM       : 2415051081
-// Worksheet 9 - Praktik 4 : Authorization pada UI (Course Data Manager)
+// Worksheet 9 - Praktik 8 : Request Notification Permission pada HomePage
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -27,7 +28,23 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _profileFuture = ProfileService().getMyProfile();
+    _setupNotification();
   }
+
+  
+  Future<void> _setupNotification() async {
+    debugPrint('>>> Mulai setup notification...');
+    final status = await NotificationService.instance.requestPermission();
+    debugPrint('>>> Status permission: $status');
+    await NotificationService.instance.initMessageListeners();
+    final token = await NotificationService.instance.getToken();
+    debugPrint('>>> Selesai getToken: $token');
+    if (token != null) {
+      // Hapus komentar jika sudah membuat tabel device_tokens
+      // await NotificationService.instance.saveTokenToSupabase(token);
+    }
+  }
+
 
   void _reloadProfile() {
     setState(() {
